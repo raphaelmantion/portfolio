@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>raphael mantion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>@font-face{font-family:"HNB";font-weight:700;font-style:normal;src:url("HelveticaNeueBold.otf") format("opentype");ascent-override:71.4%;descent-override:19.8%;line-gap-override:0%}
+html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+
+:root{--fh:"Albert Sans",system-ui,sans-serif;--fhw:500;--fb:"Instrument Sans",system-ui,sans-serif;--fbw:400;--track:0em;--bgv:1;--fgv:222;--bg:rgb(var(--bgv),var(--bgv),var(--bgv));--fg:rgb(var(--fgv),var(--fgv),var(--fgv))}
+*{box-sizing:border-box;margin:0}
+:root{--dim:rgb(var(--dimV),var(--dimV),var(--dimV));--u:min(1vw,1.7778vh)}
+html.noscroll,html.noscroll body{overflow:hidden;height:100%}
+body{--navH:calc(var(--navTop) * 2 + var(--navSize));--topGap:calc(var(--navH) + 5vw);background:var(--bg);color:var(--fg);font:var(--fbw) 14px/1.45 var(--fb);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;font-kerning:normal;font-feature-settings:"kern" 1,"liga" 1}
+a{color:inherit;text-decoration:none}
+nav{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;justify-content:space-between;padding:var(--navTop) var(--navSide) 0;font:var(--fhw) var(--navSize)/1 var(--fh);letter-spacing:var(--trackText)}
+html:not([data-menu="stack"]) nav::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--navTop) * 2 + var(--navSize));background:var(--bg);z-index:-1;pointer-events:none}
+nav ul{display:flex;gap:var(--navGap);list-style:none;padding:0}
+.deck{--H:calc(var(--heroW) * 1vw * 9 / 16);--G:max(0px,calc((100vh - var(--H) - var(--peekUp) - var(--peekDown)) / 2));display:flex;flex-direction:column;align-items:center;gap:var(--G);padding:calc(var(--peekUp) + var(--G)) 0 calc(var(--peekDown) + var(--G))}
+#plist{position:fixed;left:calc(50vw + var(--heroW) * .5vw + var(--listX));top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:var(--listGap);font:var(--fhw) var(--navSize)/1.2 var(--fh);letter-spacing:var(--track)}
+#plist a{opacity:var(--listOp);transition:opacity .5s ease;white-space:nowrap}
+#plist a.on{opacity:1}
+html[data-menu="stack"] nav a{color:var(--dim);transition:color .4s ease}
+html[data-menu="stack"] nav a.on{color:var(--fg)}
+html[data-nolist] #plist,body:not([data-page="home"]) #plist{display:none}
+@media(max-width:900px){#plist{display:none}}
+html[data-nav="align"][data-menu="bar"] nav{padding-left:calc((100vw - var(--heroW) * 1vw) / 2);padding-right:calc((100vw - var(--heroW) * 1vw) / 2)}
+.deck>*{opacity:var(--peekOp);transition:opacity .6s ease}
+.deck>.on{opacity:1}
+.hero{position:relative;width:calc(var(--heroW) * 1vw);aspect-ratio:16/9}
+.hero .m{width:100%;height:100%;object-fit:contain;display:block;border-radius:var(--corners)}
+.deck .hc{width:calc(var(--heroW) * 1vw)}
+.deck .hc .cap{top:14px;left:14px;bottom:auto;color:#fff}
+html[data-menu="stack"] nav{inset:auto;left:calc(var(--menuX) * 1%);top:50%;transform:translate(calc(var(--menuX) * -1%),-50%);margin:0 0 0 calc((50 - var(--menuX)) / 50 * var(--menuSide));flex-direction:column;align-items:flex-start;gap:var(--menuGap);padding:0;text-align:left}
+html[data-menu="stack"] nav ul{flex-direction:column;align-items:inherit;gap:var(--menuGap)}
+html[data-menu="center"] nav{inset:var(--navTop) 0 auto 0;justify-content:center;align-items:baseline;gap:var(--navGap);padding:0}
+html[data-menu="center"] nav ul{gap:var(--navGap)}
+html[data-menu="stack"][data-malign="center"] nav{align-items:center;text-align:center}
+html[data-menu="stack"][data-malign="right"] nav{align-items:flex-end;text-align:right}
+.wrap{width:min(calc(var(--heroW) * 1vw),100% - 24px);margin:var(--topGap) auto 80px}
+body[data-page="rnd"] .wrap{--W:calc((100vw - var(--zone,0px)) * var(--rndW) / 100);width:var(--W);margin:calc(var(--topGap) * var(--rndTop) / 100) 0 80px calc(var(--zone,0px) + (100vw - var(--zone,0px) - var(--W)) / 2)}
+.cols{display:flex;gap:var(--gap);align-items:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap)}
+.list{display:flex;flex-direction:column;align-items:center;gap:var(--gap)}
+.tile{position:relative;display:block;width:100%;overflow:hidden;border-radius:var(--corners);background:color-mix(in srgb,var(--fg) 8%,var(--bg));isolation:isolate}
+.tile .m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:inset 0 0 var(--blur) 0 color-mix(in srgb,var(--bg) calc(var(--shade)*100%),transparent);transition:opacity .3s}
+.cap{position:absolute;left:var(--capPad);bottom:calc(var(--capPad) - var(--capNudge));transition:opacity .3s;z-index:2;pointer-events:none;font:var(--fhw) var(--capSize)/var(--capLine) var(--fh);letter-spacing:var(--track)}
+.card{width:min(var(--cardW),100%);border-radius:var(--corners);height:auto;aspect-ratio:16/9}
+.card .m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.list.multi{display:grid;grid-template-columns:repeat(var(--cardCols),minmax(0,1fr));width:min(var(--cardW),100%);margin:0 auto;gap:var(--gap)}
+.multi .card{width:100%}
+@media(max-width:700px){.list.multi{grid-template-columns:1fr}}
+.card::after{display:none}
+.free .m{object-fit:contain}
+.free{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 94%,transparent);cursor:zoom-out}
+#lb.open{display:flex}
+#lb .lbm{width:92vw;height:92vh;object-fit:contain;display:block}
+body[data-page="project"] nav{display:none}
+.proj{width:min(calc(var(--pjW) * 1vw),100% - 24px);margin:0 auto 100px;text-align:center;--k:1vw}
+.pjm,.pjt{font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase}
+.pjm{width:100vw;margin-left:calc(50% - 50vw);padding-top:calc(var(--pjMenuTop) * 1vw);display:flex;justify-content:center}
+.pjm ul{list-style:none;padding:0;font-size:calc(var(--hSmall) * 1vw);line-height:var(--hLine);letter-spacing:var(--hSmallTrack)}
+.pjm a:hover{color:var(--fg)}
+.pjm a{transition:color .18s ease-in-out}
+.phero ul a{transition:color .18s ease-in-out}
+.pjm a{display:inline-block;color:var(--hd2);padding-right:calc(var(--hSmallTrack) * -1);cursor:pointer;clip-path:inset(.07em 0 .24em 0)}
+.pjt{margin-top:calc(var(--pjTitleTop) * 1vw);display:flex;justify-content:center}
+.pjt>div{display:inline-block}
+.pjt h1{font:inherit;font-size:calc(var(--pjTitle) * 1vw);line-height:1;letter-spacing:var(--hNameTrack);padding-right:calc(var(--hNameTrack) * -1);white-space:nowrap;margin:0;text-align:center}
+.pjs{box-sizing:border-box;padding:0 calc(var(--pjSubPadR) * 1vw) 0 calc(var(--pjSubPadL) * 1vw);display:flex;justify-content:space-between;width:0;min-width:100%;margin-top:calc(var(--pjSubGap) * 1vw);font-size:calc(var(--pjSub) * 1vw);line-height:1;letter-spacing:var(--hSmallTrack);color:var(--hd2)}
+.pjs.stack{flex-direction:column;align-items:center;width:auto;min-width:0;padding:0;line-height:var(--hLine)}
+.pjs.stack span{padding-right:calc(var(--hSmallTrack) * -1)}
+.pjg{margin-top:calc(var(--pjGridTop) * 1vw);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--pGap)}
+.pjc{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:calc(var(--pjCredTop) * 1vw);padding-bottom:calc(var(--pjCredTop) * .6vw);font-family:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;font-size:max(calc(var(--pjCred) * 1vw),11px);line-height:1.12;letter-spacing:-.01em}
+.pjc .pjh{font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase;font-size:max(1.45vw,18.85px);line-height:1;letter-spacing:var(--hNameTrack);margin-bottom:calc(var(--pjCredGap) * 1vw * 2)}
+.pjc .pjg2{display:flex;flex-direction:column;align-items:center;gap:.4em;margin-bottom:calc(var(--pjCredGap) * 1vw)}
+.pjc .pjg2 b{font-weight:500;color:#000}
+.pjc .pjg2 span{color:#cfcfcf;font-weight:400}
+.pjg .tile{width:calc((100% - var(--pGap)) / 2);aspect-ratio:4 / 5 !important;border-radius:var(--corners)}
+.pjg .tile.wide{width:100%;aspect-ratio:var(--r) !important}
+.pjg .tile .m{object-fit:cover}
+.pjg .tile.empty{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+:root{--hd2:rgb(var(--hDim),var(--hDim),var(--hDim))}
+.about{max-width:560px;font-size:18px;line-height:1.5}
+/* ---- menu layout 3: one row, top right ---- */
+html[data-menu="right"] nav{justify-content:flex-end;align-items:baseline;gap:var(--navGap);padding:var(--navTop) var(--navSide) 0}
+html[data-menu="right"] nav ul{gap:var(--navGap)}
+html[data-menu="right"] nav a{color:var(--dim);transition:color .4s ease}
+html[data-menu="right"] nav a.on{color:var(--fg)}
+/* ---- home: full-bleed picture, big name ---- */
+.bigt{font:var(--fhw) calc(var(--titleSize) * var(--bu,1vw))/1 var(--fh);letter-spacing:var(--trackTitle);padding:0 calc(var(--bu,1vw) * 2)}
+/* ---- projects page ---- */
+.pp{--tileH:calc((100vw - var(--pgSide) * 2 - var(--pgGap) * 4) / 5 * 1.25);--hs:calc(100vh - var(--tileH) - var(--pgBottom));--hs:calc(100dvh - var(--tileH) - var(--pgBottom));--k:max(0px,min(1vw,calc(var(--hs) / 11)));height:100vh;height:100dvh;display:flex;flex-direction:column}
+.phero{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-transform:uppercase;font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;transform:translateY(calc(var(--hY) * var(--k)))}
+.phero h1{font:inherit;font-size:calc(var(--hName) * var(--k));line-height:1;letter-spacing:var(--hNameTrack);padding-right:calc(var(--hNameTrack) * -1);white-space:nowrap}
+.phero p,.phero ul{font-size:calc(var(--hSmall) * var(--k));line-height:var(--hLine);letter-spacing:var(--hSmallTrack);list-style:none;padding:0}
+.pl{position:relative;top:-.096em}
+.phero p{margin-top:calc(var(--hGap1) * var(--k));padding-right:calc(var(--hSmallTrack) * -1)}
+.phero ul{margin-top:calc(var(--hGap2) * var(--k))}
+.phero{--hd:rgb(var(--hDim),var(--hDim),var(--hDim))}.phero p,.phero ul a{color:var(--hd)}.phero ul a.on{color:var(--fg)}.phero ul a{display:inline-block;padding-right:calc(var(--hSmallTrack) * -1);cursor:pointer;clip-path:inset(.07em 0 .24em 0)}
+.phero ul:hover a.on{color:var(--hd)}
+.phero ul a:hover,.phero ul:hover a.on:hover{color:var(--fg)}
+body[data-page="projects"] nav{display:none}
+.pgrid{margin-top:auto;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--pgGap);padding:0 var(--pgSide) var(--pgBottom)}
+.pgrid .tile{width:auto;height:auto;aspect-ratio:4 / 5 !important;border-radius:var(--corners)}
+.pgrid .tile .m{object-fit:cover}
+/* ---- studies page: menu band on top, 5-column grid, landscape pictures span two columns ---- */
+body[data-page="rnd"] nav{display:none}
+.sp .shero{flex:none;height:13.2vw;transform:none;--k:1vw}
+.sp .shero ul{margin-top:0;transform:translateY(.08vw)}
+.sg{--cc:5;--cw:calc((100vw - var(--pgSide) * 2 - var(--pgGap) * (var(--cc) - 1)) / var(--cc));display:grid;grid-template-columns:repeat(var(--cc),minmax(0,1fr));grid-auto-rows:calc(var(--cw) * 1.25);grid-auto-flow:dense;gap:var(--pgGap);padding:0 var(--pgSide) var(--pgBottom)}
+.sg .tile{width:auto;height:100%;aspect-ratio:auto !important;border-radius:var(--corners)}
+.sg .tile .m{object-fit:cover}
+/* ---- r&d page: full-bleed grid, landscape pictures take two columns ---- */
+.rg{--unit:calc((100vw - var(--gap) * (var(--cc) - 1) - var(--gap) * 1.32) / var(--cc));display:grid;grid-template-columns:repeat(var(--cc),minmax(0,1fr));grid-auto-rows:calc(var(--unit) / var(--rRatio));grid-auto-flow:dense;gap:var(--gap);padding:var(--navH) calc(var(--gap) * .66) 80px}
+.rg .tile{width:auto;height:100%;aspect-ratio:auto !important;border-radius:var(--corners)}
+.rg .tile .m{object-fit:cover}
+#contact{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:color-mix(in srgb,var(--bg) calc(var(--overlay)*100%),transparent)}
+#contact.open{display:flex}
+button{font:inherit;cursor:pointer}
+#contact{flex-direction:row;gap:28px}
+#contact .ci{position:relative;width:56px;height:56px;border:0;background:transparent;color:#000;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .18s ease-in-out;text-decoration:none}
+#contact .ci svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;overflow:visible}
+#contact .ci:hover,#contact .ci:focus-visible,#contact .ci.done{opacity:1;outline:0}
+@media(hover:hover){#contact:hover .ci:not(:hover){opacity:.3}#contact:hover .ci:not(:hover) span{opacity:0}}
+#contact .ci span{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase;font-size:max(calc(var(--hSmall) * 1vw),11px);line-height:1;letter-spacing:var(--hSmallTrack);color:#000;opacity:0;pointer-events:none;transition:opacity .18s ease-in-out}
+#contact .ci:hover span,#contact .ci:focus-visible span,#contact .ci.done span{opacity:1}
+@media(hover:none){#contact{flex-direction:column;gap:56px}#contact .ci span{opacity:1}}
+#tw{position:fixed;right:12px;top:12px;z-index:30;width:276px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;border-radius:10px;background:rgba(22,22,22,.97);border:1px solid #333;font-size:12px;color:#ddd;overflow:hidden}
+#tw .th{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid #2c2c2c;font-weight:500;cursor:pointer;user-select:none}
+#tw .tb{overflow:auto;flex:1}
+#tw.min .tb,#tw.min .tf{display:none}#tw.min .th{border-bottom:0}
+#tw details{border-bottom:1px solid #2c2c2c}
+#tw summary{padding:9px 12px;cursor:pointer;user-select:none;opacity:.85;list-style:none;display:flex;justify-content:space-between}
+#tw summary::after{content:"+";opacity:.5}#tw details[open] summary::after{content:"\2212"}
+#tw summary::-webkit-details-marker{display:none}
+#tw .sec{padding:2px 12px 8px}
+#tw .r{display:grid;grid-template-columns:1fr 56px;gap:3px 8px;margin-bottom:9px;align-items:center}
+#tw .r input[type=range]{grid-column:1/3;width:100%;margin:0}
+#tw .r input[type=number]{width:100%;padding:3px 4px;border-radius:5px;border:1px solid #444;background:#111;color:#eee;font:inherit;text-align:right}
+#tw .fr{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+#tw .fr input,#tw .fr select{width:100%;padding:4px 6px;border-radius:5px;border:1px solid #444;background:#111;color:#eee;font:inherit}
+#tw details[hidden]{display:none}
+#tw .fp{width:100%;text-align:left;padding:6px 8px;font-size:14px}
+#tw .fl{border:1px solid #444;border-radius:6px;background:#161616;margin-top:4px}
+#tw .fl .fs{width:calc(100% - 12px);margin:6px;font-size:12px}
+#tw .fi{max-height:230px;overflow:auto}
+#tw .fo{padding:7px 10px;font-size:16px;cursor:pointer;color:#eee}
+#tw .fo:hover{background:#2c2c2c}
+#tw .fo.cu{font-size:12px;opacity:.8}
+#tw .tf{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #2c2c2c;flex-wrap:wrap}
+#tw button{padding:5px 9px;border-radius:6px;border:1px solid #444;background:#222;color:#eee}
+#tw .txt{width:100%;margin-bottom:6px;padding:5px;border-radius:5px;border:1px solid #444;background:#111;color:#eee;font:inherit}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav>
+  <a href="#/" data-route="">raphael mantion</a>
+  <ul>
+    <li><a href="#/" data-route="projects">projects</a></li>
+    <li><a href="#/rnd" data-route="rnd">studies</a></li>
+    <li><a href="#" data-contact>contact</a></li>
+  </ul>
+</nav>
+<main id="app"></main>
+<div id="contact"></div>
+
+<script src="media-manifest.js" charset="utf-8"></script>
+<script>
+/* ============ SETTINGS (paste your tweaked values here) ============ */
+const CONFIG = {
+  navGap: 64,
+  navSize: 22,
+  navTop: 19,
+  navSide: 11,
+  bgv: 255,
+  fgv: 0,
+  width: 81,
+  top: 200,
+  gap: 5,
+  corners: 0,
+  columns: 5,
+  rndTop: 39,
+  rndW: 79,
+  titleSize: 6.2,
+  pTopV: 11.4,
+  pCols: 5,
+  pRatio: 0.8,
+  meta2X: 42,
+  rRatio: 0.8,
+  overlay: 0.88,
+  shade: 0.17,
+  blur: 125,
+  zoom: 1,
+  capSize: 17,
+  capLine: 1.4,
+  listTop: 240,
+  cardCols: 1,
+  cardRatio: 2.51,
+  cardH: 509,
+  capPad: 35,
+  cardW: 1230,
+  capNudge: 0.32,
+  pTop: 174,
+  pTitle: 38,
+  pTitleGap: 18,
+  pSubGap: 50,
+  pGap: 5,
+  pjW: 48,
+  pjMenuTop: 5.44,
+  pjTitleTop: 5.12,
+  pjTitle: 1.78,
+  pjSubGap: -0.11,
+  pjSub: 0.558,
+  pjSubPadL: 0.12,
+  pjSubPadR: 0.175,
+  pjGridTop: 2.92,
+  pjCred: 0.85,
+  pjCredGap: 1.5,
+  pjCredTop: 6.4,
+  heroW: 45,
+  slideMs: 450,
+  peekUp: 0,
+  peekDown: 20,
+  peekOp: 0.1,
+  listOn: 1,
+  listOp: 0.2,
+  listGap: 22,
+  navAlign: 0,
+  trackTitle: -0.027,
+  trackText: -0.02,
+  dimV: 179,
+  pLeft: 2.2,
+  metaTop: 4.5,
+  metaX: 2.4,
+  metaGap: 4.8,
+  metaBot: 6.4,
+  metaSize: 25,
+  metaLine: 1.21,
+  metaTrack: -0.02,
+  pgGap: 5,
+  pgSide: 5,
+  pgBottom: 5,
+  hName: 2.28,
+  hNameTrack: -0.0217,
+  hSmall: 0.7115,
+  hSmallTrack: -0.043,
+  hLine: 1.152,
+  hGap1: 1.152,
+  hGap2: 1.14,
+  hY: 0.728,
+  hDim: 204,
+  menuStack: 3,
+  menuOp: 0.4,
+  listX: 35,
+  menuGap: 22,
+  menuX: 0,
+  menuY: 50,
+  menuSide: 26,
+  menuBottom: 34,
+  projGap: 351,
+  pW: 1234
+};
+
+/* ============ CONTENT ============ */
+const EMAIL = "mantionraphael@gmail.com";
+const CONTACT = [   /* edit the text / copy values here */
+  { icon: "email", text: EMAIL },
+  { icon: "phone", text: "06 83 43 08 37", copy: "0683430837" },
+  { icon: "insta", text: "@raphael.00000", href: "https://www.instagram.com/raphael.00000/" }
+];
+const SITE = { heroName: "Raphael Mantion", heroTag: ["Computer graphics + art direction", "Paris, France"], menu: [["projects", "Projects"], ["rnd", "Studies"]], name: "raphael mantion", tagline: ["Computer graphics & art direction", "Based in Paris, France"], tools: ["Houdini", "Redshift", "After Effects", "FL Studio"] };
+const WIN = /win/i.test(navigator.platform || navigator.userAgent), RUN = WIN ? "update-media.bat" : "update-media.sh";
+const M = window.MEDIA || { rnd: [], projects: [] };
+// Projects are built from folders named project<number>-<name> inside media/ (run update-media)
+const titleCase = s => s.replace(/-/g, " ").replace(/(^|\s)(\S)/g, (m, a, c) => a + c.toUpperCase());
+const PROJECTS = (M.projects || []).map(p => ({
+  id: p.id, title: titleCase(p.id), meta: "Case study",
+  desc: "Project description here, explaining the origins and intent behind this project.",
+  src: p.cover, ratio: 2.8, files: (p.files || []).map(f => f.src)
+}));
+// Text overrides per project id (the part of the folder name after "projectN-")
+const TEXT = {
+  "Paris Saint Germain": { "title": "Paris Saint-Germain", "meta": "Case study", "by": "Dragon Rouge Paris", "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud", "3D + Motion : Raphael Mantion"] },
+  "The Demon's Share": { "meta": "Product showcase", "by": "Spec project" },
+  "1664": { "title": "1664", "meta": "Case study", "by": "Dragon Rouge Paris", "stack": true, "still": 1.48, "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud + Matthieu Bourlon", "3D : Raphael Mantion", "Motion design : Nathan Villiers"] },
+  "psg": { "title": "Paris Saint Germain", "meta": "2026 — Case study" },
+  "demons-share": { "title": "The Demon's Share", "meta": "2026 — Case study" },
+  "louis-vuitton": { "title": "Louis Vuitton", "meta": "2026 — Case study" },
+  "football-intro": { "title": "Football TV Intro", "meta": "2026 — Case study" }
+};
+
+const FONTS = { head: "Helvetica Neue", headW: 400, body: "Helvetica Neue", bodyW: 400, track: 0 };
+const applyText = () => PROJECTS.forEach(p => Object.assign(p, TEXT[p.id] || {}));
+const PROJECT_RATIO = 16 / 9;
+// Studies order: shuffled once with a fixed seed, so it is the same on every refresh. Change RND_SEED to reshuffle.
+const RND_SEED = 7;
+const RND = (M.rnd || []).map(x => ({ ...x, free: true })).map((x, i) => [x, (Math.sin((i + 1) * 12.9898 + RND_SEED * 78.233) * 43758.5453) % 1]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+const ABOUT = "Freelance CGI & motion designer based in Paris. Simulation, procedural work and VFX.";
+
+/* ============ ENGINE ============ */
+const CTRL = [
+  ["navGap", "Menu gap", 0, 80, 1, "px"], ["navSize", "Menu font size", 10, 40, 1, "px"],
+  ["bgv", "Background colour (0 black - 255 white)", 0, 255, 1, ""], ["fgv", "Text colour (0 black - 255 white)", 0, 255, 1, ""], ["navTop", "Menu top", 0, 80, 1, "px"], ["navSide", "Menu sides", 0, 100, 1, "px"], ["width", "Content width", 40, 100, 1, "%"],
+  ["top", "Top space", 60, 300, 1, "px"], ["gap", "Grid gap (Projects and R&D)", 0, 60, 1, "px"],
+  ["corners", "Rounded corners (all)", 0, 40, 1, "px"], ["columns", "R&D columns", 1, 8, 1, ""],
+  ["overlay", "Contact overlay", 0, 1, 0.01, ""], ["shade", "Hover shadow", 0, 1, 0.01, ""],
+  ["blur", "Shadow blur", 0, 200, 1, "px"], ["zoom", "Hover zoom", 1, 1.2, 0.01, ""],
+  ["capSize", "Caption size", 10, 32, 1, "px"], ["capLine", "Caption line height", 0.8, 2, 0.05, ""], ["listTop", "Projects list top", 60, 400, 1, "px"],
+  ["capPad", "Caption padding", 0, 100, 1, "px"],
+  ["cardW", "Card width", 600, 2000, 10, "px"], ["cardCols", "Card columns", 1, 4, 1, ""],
+  ["capNudge", "Caption bottom nudge", 0, 0.8, 0.01, "em"],
+  ["pW", "Project page width", 500, 2000, 2, "px"], ["pTop", "Project title top", 60, 400, 1, "px"],
+  ["pTitle", "Project title size", 16, 90, 1, "px"], ["pTitleGap", "Title to subtitle gap", 0, 80, 1, "px"],
+  ["pSubGap", "Subtitle to media gap", 0, 150, 1, "px"], ["pGap", "Project media gap", 0, 60, 1, "px"], ["pjW", "Project grid width", 20, 100, 0.5, ""], ["pjMenuTop", "Menu top", 0, 20, 0.05, ""], ["pjTitleTop", "Menu to title", 0, 20, 0.05, ""], ["pjTitle", "Title size", 0.5, 8, 0.01, ""], ["pjSubGap", "Title to captions", -2, 4, 0.05, ""], ["pjSub", "Caption size", 0.3, 3, 0.005, ""], ["pjSubPadL", "Caption left inset", -1, 2, 0.005, ""], ["pjCred", "Credits size", 0.3, 3, 0.005, ""], ["pjCredGap", "Credits gap", 0, 10, 0.01, ""], ["pjCredTop", "Credits top", -2, 6, 0.01, ""], ["pjSubPadR", "Caption right inset", -1, 2, 0.005, ""], ["pjGridTop", "Captions to grid", 0, 20, 0.05, ""], ["projGap", "Gap between projects", 0, 600, 1, "px"], ["heroW", "Project page width (% of window)", 10, 100, 1, ""], ["peekUp", "Card above: how much peeks out", 0, 300, 1, "px"], ["peekDown", "Card below: how much peeks out", 0, 300, 1, "px"], ["peekOp", "Neighbour cards opacity", 0, 1, 0.05, ""], ["menuOp", "Menu: inactive link opacity", 0, 1, 0.05, ""], ["listX", "Project list: distance from video", 0, 300, 1, "px"], ["rndW", "R&D gallery width (% of the space right of the menu)", 30, 100, 1, ""], ["rndTop", "R&D top space (% of the home top gap)", 0, 100, 1, ""], ["listOn", "Project list (0 off, 1 on)", 0, 1, 1, ""], ["listOp", "Project list: inactive text opacity", 0, 1, 0.05, ""], ["listGap", "Project list: space between names", 0, 80, 1, "px"], ["navAlign", "Header lines up with video edges (0 off, 1 on)", 0, 1, 1, ""], ["slideMs", "Slide speed (ms, higher = slower)", 200, 2500, 10, ""], ["menuStack", "Menu layout (0 top bar, 1 side stack, 2 top centred, 3 top right)", 0, 3, 1, ""], ["menuGap", "Menu stack spacing", 0, 100, 1, "px"], ["menuX", "Menu horizontal position (0 left, 50 centre, 100 right)", 0, 100, 1, ""], ["menuY", "Menu vertical position (0 top, 50 middle, 100 bottom)", 0, 100, 1, ""], ["menuSide", "Menu distance from left/right edge", 0, 300, 1, "px"], ["menuBottom", "Menu distance from top/bottom edge", 0, 300, 1, "px"],
+  ["trackTitle", "Big titles letter spacing (-0.027 = -27 in Illustrator)", -0.1, 0.1, 0.001, "em"], ["trackText", "Menu and grey text letter spacing (-0.02 = -20)", -0.1, 0.1, 0.001, "em"],
+  ["dimV", "Light grey (0 black - 255 white; 179 = #B3B3B3)", 0, 255, 1, ""],
+  ["pLeft", "title distance from left", 0, 10, 0.1, ""], ["metaTop", "space between title and the lists", 0, 12, 0.1, ""],
+  ["metaX", "Clients label distance from left", 0, 20, 0.1, ""], ["metaGap", "space between label and names", 0, 12, 0.1, ""],
+  ["metaBot", "space between the lists and the covers", 0, 12, 0.1, ""], ["metaSize", "list text size", 10, 50, 1, "px"],
+  ["metaLine", "list line height", 0.8, 2.4, 0.01, ""], ["metaTrack", "list letter spacing (-0.02 = -20)", -0.1, 0.1, 0.001, "em"],
+  ["pgGap", "gap between covers", 0, 60, 1, "px"], ["pgSide", "margin left and right", 0, 80, 1, "px"], ["pgBottom", "margin at the bottom", 0, 80, 1, "px"],
+  ["titleSize", "Big title size (% of window width)", 2, 12, 0.1, ""],
+  ["pTopV", "space above title (% of width)", 0, 30, 0.1, ""],
+  ["hName", "Name size", 0.5, 6, 0.01, ""], ["hNameTrack", "Name letter spacing (-0.03 = -30)", -0.1, 0.1, 0.001, "em"], ["hSmall", "Tagline and menu size", 0.3, 3, 0.01, ""], ["hSmallTrack", "Tagline and menu letter spacing", -0.1, 0.1, 0.001, "em"], ["hLine", "Tagline and menu line height", 0.8, 2, 0.01, ""], ["hGap1", "Space name to tagline", 0, 8, 0.05, ""], ["hGap2", "Space tagline to menu", 0, 8, 0.05, ""], ["hY", "Move block up / down", -10, 10, 0.05, ""], ["hDim", "Tagline and inactive menu grey (204 = #CCCCCC)", 0, 255, 1, ""],
+  ["pCols", "columns", 1, 8, 1, ""], ["pRatio", "Project covers: width / height (0.8 = 4:5)", 0.4, 2.5, 0.05, ""],
+  ["meta2X", "Tools column distance from left (% of width)", 10, 80, 0.5, ""], ["rRatio", "R&D row height: unit width / height (0.8 = 4:5)", 0.4, 2.5, 0.05, ""]
+];
+const TWEAK = location.search.includes("tweak") || location.hash.includes("tweak");
+if (TWEAK) {
+  try {
+    // saved slider values only apply while the file's own settings are unchanged; otherwise the file wins
+    const sig = JSON.stringify([CONFIG, TEXT, FONTS]);
+    if (localStorage.getItem("sig") !== sig) { localStorage.removeItem("cfg"); localStorage.removeItem("txt"); localStorage.removeItem("fonts"); localStorage.setItem("sig", sig); }
+    Object.assign(CONFIG, JSON.parse(localStorage.getItem("cfg") || "{}")); Object.assign(TEXT, JSON.parse(localStorage.getItem("txt") || "{}")); Object.assign(FONTS, JSON.parse(localStorage.getItem("fonts") || "{}"));
+  } catch (e) {}
+}
+
+const root = document.documentElement, app = document.getElementById("app");
+const unit = Object.fromEntries(CTRL.map(c => [c[0], c[5]]));
+const SYSTEM_FONTS = { "Helvetica Neue": '"Helvetica Neue",Helvetica,Arial,sans-serif', "Helvetica": 'Helvetica,"Helvetica Neue",Arial,sans-serif' }; // not on Google Fonts: uses the visitor's own font
+const fam = n => SYSTEM_FONTS[n] || '"' + n + '",system-ui,sans-serif';
+const FONT_LIST = ["Helvetica Neue", "Helvetica", "Arimo", "Albert Sans", "Instrument Sans", "Inter", "Manrope", "DM Sans", "Space Grotesk", "Outfit", "Plus Jakarta Sans", "Sora", "Work Sans", "Figtree", "IBM Plex Sans", "Archivo", "Hanken Grotesk", "Urbanist", "Bricolage Grotesque", "Syne", "Poppins", "Montserrat", "Lexend", "Rubik", "Karla", "Nunito Sans", "Open Sans", "Roboto", "Lato", "Raleway", "Barlow", "Red Hat Display", "Epilogue", "Onest", "Public Sans", "Be Vietnam Pro", "Libre Franklin", "Mulish", "Josefin Sans", "Jost", "Kumbh Sans", "Unbounded", "Oswald", "Anton", "Bebas Neue", "Fraunces", "Playfair Display", "DM Serif Display", "Cormorant Garamond", "EB Garamond", "Lora", "Instrument Serif", "Newsreader", "Space Mono", "JetBrains Mono", "DM Mono", "IBM Plex Mono", "Inconsolata"];
+const fontLoaded = new Set();
+const addCss = (href, onerr) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; if (onerr) l.onerror = onerr; document.head.append(l); };
+function loadFam(name, list) {
+  if (SYSTEM_FONTS[name]) return;
+  const q = name.trim().replace(/ /g, "+"), key = q + list.join();
+  if (fontLoaded.has(key)) return; fontLoaded.add(key);
+  addCss("https://fonts.googleapis.com/css2?family=" + q + ":wght@" + list.join(";") + "&display=swap", () => addCss("https://fonts.googleapis.com/css2?family=" + q + "&display=swap"));
+}
+function loadFonts() {
+  const want = {};
+  [[FONTS.head, FONTS.headW], [FONTS.body, FONTS.bodyW]].forEach(([n, w]) => { (want[n] = want[n] || new Set()).add(+w); });
+  Object.entries(want).forEach(([name, ws]) => loadFam(name, TWEAK ? [300, 400, 500, 600, 700] : [...ws].sort()));
+}
+const previewLoaded = new Set();
+function loadPreview(name) { // tiny file with only the letters of the name, for the picker list
+  if (SYSTEM_FONTS[name] || previewLoaded.has(name)) return; previewLoaded.add(name);
+  addCss("https://fonts.googleapis.com/css2?family=" + name.trim().replace(/ /g, "+") + "&text=" + encodeURIComponent(name) + "&display=swap");
+}
+const applyFonts = () => {
+  loadFonts();
+  root.style.setProperty("--fh", fam(FONTS.head)); root.style.setProperty("--fhw", FONTS.headW);
+  root.style.setProperty("--fb", fam(FONTS.body)); root.style.setProperty("--fbw", FONTS.bodyW);
+  root.style.setProperty("--track", FONTS.track + "em");
+};
+function zoneSync() { const n = document.querySelector("nav"); if (!n) return; const st = CONFIG.menuStack === 1;
+  root.style.setProperty("--zone", st ? Math.round(n.offsetWidth + 2 * (parseFloat(getComputedStyle(n).marginLeft) || 0)) + "px" : "0px"); }
+const apply = () => { zoneSync(); root.dataset.menu = ["bar", "stack", "center", "right"][CONFIG.menuStack] || "bar"; root.dataset.nav = CONFIG.navAlign ? "align" : ""; if (CONFIG.listOn) root.removeAttribute("data-nolist"); else root.dataset.nolist = ""; root.dataset.malign = CONFIG.menuX > 66 ? "right" : CONFIG.menuX > 33 ? "center" : "left"; for (const k in CONFIG) root.style.setProperty("--" + k, CONFIG[k] + (unit[k] || "")); if (slideOff) requestAnimationFrame(() => dispatchEvent(new Event("resize"))); };
+
+const io = new IntersectionObserver(es => es.forEach(x => x.isIntersecting ? x.target.play().catch(() => {}) : x.target.pause()), { rootMargin: "200px" });
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const isVid = s => /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(s);
+
+const HOVER_OK = matchMedia("(hover: hover)").matches;
+function media(src, onRatio, hoverPlay, manual) {
+  const v = isVid(src), e = document.createElement(v ? "video" : "img");
+  hoverPlay = hoverPlay && v && (HOVER_OK || manual); // touch screens have no hover, so they keep the normal autoplay
+  e.className = "m"; e.src = hoverPlay ? src + "#t=0.001" : src;
+  if (hoverPlay) e.addEventListener("loadedmetadata", () => { if (e._stillOverride != null && e.duration > 0 && isFinite(e.duration)) { e._still = Math.min(e._stillOverride, e.duration - 0.05); e.currentTime = e._still; } }, { once: true });   // resting frame: first frame, unless the project sets "still" (seconds) in TEXT
+  if (onRatio) e.addEventListener(v ? "loadedmetadata" : "load", () => {
+    const w = v ? e.videoWidth : e.naturalWidth, h = v ? e.videoHeight : e.naturalHeight;
+    if (w && h) onRatio(w / h);
+  });
+  if (v) {
+    e.loop = e.muted = e.defaultMuted = e.playsInline = true; e.autoplay = !hoverPlay;
+    e.volume = 0; e.setAttribute("muted", ""); e.preload = "metadata"; if (!hoverPlay) io.observe(e);
+  } else { e.alt = ""; e.loading = "lazy"; }
+  const base = src.replace(/\.(png|jpe?g|webp)$/i, "");
+  const alts = v || base === src ? [] : ["png", "jpg", "jpeg", "webp", "PNG", "JPG", "JPEG"].map(x => base + "." + x).filter(u => u !== src);
+  e.onerror = () => { const n = alts.shift(); n ? (e.src = n) : e.remove(); };
+  return e;
+}
+
+function tile(it, href, onR) {
+  const t = document.createElement(href ? "a" : "div");
+  t.className = "tile" + (it.card ? " card" : "") + (it.free ? " free" : "") + (it.hc ? " hc" : "");
+  if (!it.card) t.style.aspectRatio = it.hc ? 16 / 9 : (it.ratio || 1.6);
+  if (href) { t.href = href; t.dataset.route = href.slice(2); }
+  if (it.src) {
+    const m = media(it.src, it.free ? r => { t.style.aspectRatio = r; if (onR) onR(r); } : null, !!(it.card || it.hc || it.hover), !!it.hc);
+    if (it.still != null) m._stillOverride = it.still;
+    t.append(m);
+    if ((it.card || it.hover) && m.tagName === "VIDEO" && HOVER_OK) {
+      t.addEventListener("mouseenter", () => m.play().catch(() => {}));
+      t.addEventListener("mouseleave", () => { m.pause(); m.currentTime = m._still || 0; });
+    }
+  }
+  if (it.free && it.src) t.addEventListener("click", () => openLB(it.src));
+  if (it.title && !it.hc) { const c = document.createElement("div"); c.className = "cap"; c.dataset.id = it.id || ""; if (it.color) c.style.color = it.color; c.innerHTML = esc(it.title) + (it.hc ? (it.meta ? " \u2014 " + esc(it.meta) : "") : "<br>" + esc(it.meta)); t.append(c); }
+  return t;
+}
+
+const colCount = (k = CONFIG.columns) => innerWidth < 600 ? 1 : innerWidth < 1000 ? Math.min(2, k) : k;
+const studyCols = () => innerWidth < 600 ? 1 : innerWidth < 1000 ? 2 : 5;
+const curCols = () => (cur === "" || cur === "projects") ? 5 : cur === "rnd" ? studyCols() : colCount();
+let lastN = colCount();
+
+function masonry(items) {
+  const n = colCount();
+  const cols = Array.from({ length: n }, () => Object.assign(document.createElement("div"), { className: "col" }));
+  items.forEach((it, i) => cols[i % n].append(tile(it)));
+  const w = Object.assign(document.createElement("div"), { className: "cols" });
+  w.append(...cols); return w;
+}
+
+const wrap = (...kids) => { const w = Object.assign(document.createElement("div"), { className: "wrap" }); w.append(...kids); return w; };
+
+/* optical alignment of the two captions to the title's ink edges (each letter has its own side bearing, so a fixed offset can't work for every title) */
+const _cv = document.createElement("canvas").getContext("2d");
+function bearings(ch, px) { _cv.font = '700 ' + px + 'px HNB'; const m = _cv.measureText(ch); return { l: -m.actualBoundingBoxLeft, r: m.width - m.actualBoundingBoxRight }; }
+function alignCaptions() {
+  document.querySelectorAll(".pjs:not(.stack)").forEach(sub => {
+    const h1 = sub.parentNode.querySelector("h1"), sp = sub.querySelectorAll("span"); if (!h1 || sp.length < 2) return;
+    const T = parseFloat(getComputedStyle(h1).fontSize), cs = getComputedStyle(sub), S = parseFloat(cs.fontSize), trk = Math.abs(parseFloat(cs.letterSpacing) || 0);
+    const tt = h1.textContent.trim().toUpperCase(), a = sp[0].textContent.trim().toUpperCase(), b = sp[1].textContent.trim().toUpperCase();
+    if (!tt || !a || !b) return;
+    const tL = bearings(tt[0], T), tR = bearings(tt[tt.length - 1], T), aL = bearings(a[0], S), bR = bearings(b[b.length - 1], S);
+    sub.style.paddingLeft = (tL.l - aL.l) + "px";
+    sub.style.paddingRight = (trk - bR.r + tR.r) + "px";
+  });
+}
+addEventListener("resize", alignCaptions);
+if (document.fonts) document.fonts.ready.then(alignCaptions);
+function projectPage(p, first) {
+  const w = Object.assign(document.createElement("div"), { className: "proj" });
+  if (first) { const m = Object.assign(document.createElement("div"), { className: "pjm" }), ul = document.createElement("ul"); fillMenu(ul, ""); m.append(ul); w.append(m); }
+  const t = Object.assign(document.createElement("div"), { className: "pjt" }), inner = document.createElement("div");
+  const sub = Object.assign(document.createElement("div"), { className: "pjs" + (p.stack ? " stack" : "") });
+  [p.meta || "Case study", p.by].filter(x => x || !p.stack).forEach(x => sub.append(Object.assign(document.createElement("span"), { textContent: x || "" })));
+  inner.append(Object.assign(document.createElement("h1"), { textContent: p.title }), sub); t.append(inner); w.append(t);
+  const g = Object.assign(document.createElement("div"), { className: "pjg" });
+  const files = (p.files && p.files.length) ? p.files : Array(6).fill(null); // empty project: 6 placeholder boxes
+  files.forEach(f => {
+    if (!f) { g.append(Object.assign(document.createElement("div"), { className: "tile empty" })); return; }
+    const tl = Object.assign(document.createElement("div"), { className: "tile" });
+    tl.append(media(f, r => { if (r > 1.2) { tl.classList.add("wide"); tl.style.setProperty("--r", r); } }));
+    g.append(tl);
+  });
+  w.append(g);
+  setTimeout(alignCaptions, 0);
+  if (p.credits && p.credits.length) {
+    const c = Object.assign(document.createElement("div"), { className: "pjc" });
+    p.credits.forEach(x => { const i = x.indexOf(" : "), g = Object.assign(document.createElement("div"), { className: "pjg2" }); g.append(Object.assign(document.createElement("b"), { textContent: i < 0 ? x : x.slice(0, i) })); if (i >= 0) g.append(Object.assign(document.createElement("span"), { textContent: x.slice(i + 3) })); c.append(g); });
+    w.append(c);
+  }
+  return w;
+}
+
+/* scrolling past the bottom of a project continues straight into the next one */
+let projObs = null, projScroll = null, slideOff = null, syncPanel = null;
+/* home page: every project is a full-screen slide; wheel / swipe / keys glide to the next one with ease-in-out */
+function slideshow(secs, onGo) {
+  let i = 0, anim = false, locked = false, acc = 0, accT = 0, last = 0, ty = null;
+  const target = k => { const h = secs[k].offsetHeight, up = CONFIG.peekUp, dn = CONFIG.peekDown, yt = up + Math.max(0, (innerHeight - h - up - dn) / 2); return Math.round(secs[k].getBoundingClientRect().top + scrollY - yt); };
+  secs.forEach((x, k) => { x.classList.toggle("on", k === 0); x.addEventListener("click", e => { if (k !== i && !anim) { e.preventDefault(); go(k); } }, true); });
+  const playFocus = n => secs.forEach((x, k) => { if (!x.classList.contains("hc")) return; const v = x.querySelector("video"); if (!v) return;   // cover videos play only while focused
+    if (k === n) v.play().catch(() => {});
+    else { v.pause(); setTimeout(() => { if (!x.classList.contains("on")) v.currentTime = 0; }, 700); } });
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const go = (n, jump) => {
+    n = Math.max(0, Math.min(secs.length - 1, n)); i = n; if (onGo) onGo(n);
+    secs.forEach((x, k) => x.classList.toggle("on", k === n));
+    playFocus(n);
+    if (jump) { scrollTo(0, target(n)); return; }
+    const from = scrollY, to = target(n), dur = CONFIG.slideMs, t0 = performance.now();
+    if (from === to) return;
+    anim = true; locked = true;
+    const step = now => { const t = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ease(t)); if (t < 1) requestAnimationFrame(step); else anim = false; };
+    requestAnimationFrame(step);
+  };
+  const wrapTo0 = () => { anim = true; locked = true; const d = secs[0].parentElement;   // past the last project: fade out, jump to the first, fade back in
+    d.style.transition = "opacity .25s ease"; d.style.opacity = 0;
+    setTimeout(() => { go(0, true); d.style.opacity = 1; setTimeout(() => { anim = false; d.style.transition = ""; }, 260); }, 260); };
+  const step = d => { if (d > 0 && i === secs.length - 1) wrapTo0(); else go(i + d); };
+  const blocked = e => ov.classList.contains("open") || (e.target.closest && e.target.closest("#tw"));
+  const onWheel = e => {
+    if (blocked(e)) return; e.preventDefault();
+    const now = performance.now(), gap = now - last; last = now;
+    if (anim) return;
+    if (locked) { if (gap > 120) locked = false; else return; }   // ignore trackpad momentum, wait for a new gesture
+    if (now - accT > 200) acc = 0; accT = now; acc += e.deltaY;
+    if (Math.abs(acc) > 30) { acc = 0; step(e.deltaY > 0 ? 1 : -1); }
+  };
+  const onKey = e => {
+    if (blocked(e) || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || anim) return;
+    const k = e.key;
+    if (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) step(1);
+    else if (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) step(-1);
+    else if (k === "Home") go(0); else if (k === "End") go(secs.length - 1); else return;
+    e.preventDefault();
+  };
+  const onTS = e => { ty = e.touches[0].clientY; };
+  const onTM = e => { if (!blocked(e)) e.preventDefault(); };
+  const onTE = e => { if (ty === null || anim) return; const dy = ty - e.changedTouches[0].clientY; ty = null; if (Math.abs(dy) > 40) step(dy > 0 ? 1 : -1); };
+  const onResize = () => { scrollTo(0, target(i)); if (onGo) onGo(i); };
+  playFocus(0); secs.forEach(x => { const v = x.querySelector("video"); if (v) v.addEventListener("loadeddata", () => { if (x.classList.contains("on")) v.play().catch(() => {}); }, { once: true }); });
+  addEventListener("wheel", onWheel, { passive: false }); addEventListener("keydown", onKey);
+  addEventListener("touchstart", onTS, { passive: true }); addEventListener("touchmove", onTM, { passive: false }); addEventListener("touchend", onTE);
+  addEventListener("resize", onResize);
+  slideOff = () => {
+    removeEventListener("wheel", onWheel); removeEventListener("keydown", onKey);
+    removeEventListener("touchstart", onTS); removeEventListener("touchmove", onTM); removeEventListener("touchend", onTE);
+    removeEventListener("resize", onResize); slideOff = null;
+  };
+}
+function chain(first) {
+  let last = first, lastEl = app.querySelector(".proj");
+  const sentinel = document.createElement("div"); sentinel.style.height = "1px"; app.append(sentinel);
+  projObs = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    const n = PROJECTS[PROJECTS.indexOf(last) + 1];
+    if (!n) { projObs.disconnect(); sentinel.remove(); return; }
+    const pg = projectPage(n); pg.dataset.id = n.id; pg.style.marginTop = "var(--projGap)"; lastEl.style.marginBottom = "0";
+    sentinel.before(pg); last = n; lastEl = pg;
+    projObs.unobserve(sentinel); projObs.observe(sentinel);
+  }, { rootMargin: "0px 0px 800px 0px" });
+  projObs.observe(sentinel);
+  projScroll = () => {
+    let id = first.id;
+    app.querySelectorAll(".proj").forEach(el => { if (el.getBoundingClientRect().top <= innerHeight * 0.4) id = el.dataset.id; });
+    if (cur !== "project/" + id) {
+      cur = "project/" + id;
+      try { history.replaceState(null, "", "#/project/" + encodeURIComponent(id) + (location.hash.includes("?tweak") ? "?tweak" : "")); } catch (e) {}
+    }
+  };
+  addEventListener("scroll", projScroll, { passive: true });
+}
+function fillMenu(ul, active) {
+  SITE.menu.forEach(([r, l]) => { const li = document.createElement("li"), a = Object.assign(document.createElement("a"), { href: r === "projects" ? "#/" : "#/" + r, textContent: l }); a.dataset.route = r; if (r === active) a.className = "on"; li.append(a); ul.append(li); });
+  const cl = document.createElement("li"), ca = Object.assign(document.createElement("a"), { href: "#", textContent: "Contact" }); ca.dataset.contact = ""; cl.append(ca); ul.append(cl);
+}
+function render() {
+  if (slideOff) slideOff();
+  if (projObs) { projObs.disconnect(); projObs = null; }
+  if (projScroll) { removeEventListener("scroll", projScroll); projScroll = null; }
+  const [p0, id] = cur.split("/"), page = p0 || "projects";
+  document.body.dataset.page = page; root.classList.toggle("noscroll", page === "projects");
+  document.querySelectorAll("nav a[data-route], .phero a[data-route]").forEach(a => a.classList.toggle("on", a.dataset.route === (page === "project" ? "projects" : page || "")));
+  if (syncPanel) syncPanel();
+  scrollTo(0, 0);
+  lastN = curCols();
+  const empty = msg => Object.assign(document.createElement("p"), { className: "about", textContent: msg });
+  const hint = what => !(TWEAK || location.protocol === "file:") ? null : empty(window.MEDIA
+    ? what
+    : "media-manifest.js not found next to index.html. " + (WIN ? "Double-click update-media.bat in the same folder, then reload." : "In Terminal run: cd ~/Downloads/website && bash update-media.sh"));
+  if (page === "projects") {
+    const w = Object.assign(document.createElement("div"), { className: "pp" });
+    const hero = Object.assign(document.createElement("div"), { className: "phero" });
+    const t = Object.assign(document.createElement("h1"), { textContent: SITE.heroName });
+    const tg = document.createElement("p"); const plusFix = l => l.split("+").flatMap((x, i) => i ? [Object.assign(document.createElement("span"), { className: "pl", textContent: "+" }), x] : [x]);   // the font's + sits low, .pl lifts it to the middle of the capitals
+    tg.append(...SITE.heroTag.flatMap((l, k) => k ? [document.createElement("br"), ...plusFix(l)] : plusFix(l)));
+    const ul = document.createElement("ul");
+    fillMenu(ul, "projects");
+    hero.append(t, tg, ul);
+    const five = PROJECTS.slice(0, 5);
+    const g = Object.assign(document.createElement("div"), { className: "pgrid" });
+    five.forEach(p => g.append(tile({ src: p.src, hover: true, still: p.still }, "#/project/" + p.id)));
+    w.append(hero, g);
+    const m = !PROJECTS.length && hint("No project folders found. Create folders like media/project1-name (with a cover.png or cover.mp4 inside), then run " + RUN + " again."); if (m) w.append(m);
+    app.replaceChildren(w);
+  } else if (page === "project") {
+    const p = PROJECTS.find(x => x.id === id);
+    if (p) { const pg = projectPage(p, true); pg.dataset.id = p.id; app.replaceChildren(pg); chain(p); }
+    else app.replaceChildren(wrap());
+  } else if (page === "rnd") {
+    const n = studyCols(), w = Object.assign(document.createElement("div"), { className: "sp" });
+    const hero = Object.assign(document.createElement("div"), { className: "phero shero" }), ul = document.createElement("ul");
+    fillMenu(ul, "rnd"); hero.append(ul);
+    const g = Object.assign(document.createElement("div"), { className: "sg" }); g.style.setProperty("--cc", n);
+    RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = n >= 2 && r > 1.2 ? "span 2" : "span 1"; }); g.append(t); });
+    w.append(hero, g);
+    const m = !RND.length && hint("media-manifest.js is empty: no images or videos found inside media/rnd. Add files there, then run " + RUN + " again."); if (m) w.append(m);
+    app.replaceChildren(w);
+  } else if (page === "about") { const a = Object.assign(document.createElement("p"), { className: "about", textContent: ABOUT }); app.replaceChildren(wrap(a)); }
+}
+const inFrame = window.top !== window;
+const readHash = () => { const h = location.hash.replace(/^#\/?/, "").replace(/\?.*$/, ""); try { return decodeURIComponent(h); } catch (e) { return h; } };
+let cur = inFrame ? "" : readHash();
+function go(r) {
+  if (r === "projects") r = "";
+  cur = r;
+  if (!inFrame) { try { history.pushState(null, "", "#/" + r); } catch (e) {} }
+  render();
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-route]");
+  if (a) { e.preventDefault(); go(a.dataset.route); }
+});
+addEventListener("popstate", () => { cur = readHash(); render(); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const n = curCols(); if (n !== lastN) { lastN = n; render(); } }, 150); });
+
+/* lightbox: click a rnd image or video to expand it; click or Esc to close */
+const lb = Object.assign(document.createElement("div"), { id: "lb" });
+document.body.append(lb);
+const closeLB = () => { lb.classList.remove("open"); lb.replaceChildren(); };
+lb.addEventListener("click", closeLB);
+lb.addEventListener("wheel", e => e.preventDefault(), { passive: false });
+addEventListener("keydown", e => { if (e.key === "Escape") closeLB(); });
+function openLB(src) { const m = media(src); m.className = "lbm"; lb.replaceChildren(m); lb.classList.add("open"); }
+
+/* contact overlay */
+const ov = document.getElementById("contact");
+const ICON = {
+  email: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14"/><path d="M2.8 6.2 12 13.4l9.2-7.2"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4"/><path d="M10.2 17.8h3.6"/></svg>',
+  insta: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4.6"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.25" fill="currentColor" stroke="none"/></svg>'
+};
+CONTACT.forEach(c => {
+  const b = Object.assign(document.createElement(c.href ? "a" : "button"), { className: "ci", innerHTML: ICON[c.icon] + "<span></span>" });
+  if (c.href) { b.href = c.href; b.target = "_blank"; b.rel = "noopener"; } else b.type = "button";
+  const t = b.querySelector("span"); t.textContent = c.text;
+  b.setAttribute("aria-label", c.text);
+  if (!c.href) b.onclick = () => navigator.clipboard.writeText(c.copy || c.text).then(() => {
+    t.textContent = "Copied"; b.classList.add("done");
+    setTimeout(() => { t.textContent = c.text; b.classList.remove("done"); }, 1500);
+  });
+  ov.append(b);
+});
+document.addEventListener("click", e => { if (e.target.closest("[data-contact]")) { e.preventDefault(); ov.classList.add("open"); } });
+ov.onclick = e => { if (e.target === ov) ov.classList.remove("open"); };
+addEventListener("keydown", e => { if (e.key === "Escape") ov.classList.remove("open"); });
+
+/* tweak panel: open the site with ?tweak on the end of the URL */
+if (TWEAK) {
+  const p = Object.assign(document.createElement("div"), { id: "tw" });
+  const info = Object.fromEntries(CTRL.map(c => [c[0], c]));
+  const GROUPS = [   // [name, sliders, shown only on this page (blank = everywhere), hidden when the menu is the side stack, shown only with the side stack]
+    ["Global", ["bgv", "fgv", "dimV", "corners", "titleSize", "trackTitle", "trackText"], ""],
+    ["Menu", ["menuStack", "navSize"], ""],
+    ["Top menu spacing (layouts 0, 2, 3)", ["navGap", "navTop", "navSide"], "", true],
+    ["Side stack menu (layout 1)", ["menuX", "menuSide", "menuGap"], "", false, true],
+    ["Projects page", ["hName", "hNameTrack", "hSmall", "hSmallTrack", "hLine", "hGap1", "hGap2", "hY", "hDim", "trackText", "pgGap", "pgSide", "pgBottom", "corners"], "projects"],
+    ["Project page", ["pjW", "pjMenuTop", "pjTitleTop", "pjTitle", "pjSubGap", "pjSub", "pjSubPadL", "pjSubPadR", "pjGridTop", "pjCred", "pjCredGap", "pjCredTop", "pGap", "projGap"], "project"],
+    ["R&D grid", ["columns", "rRatio", "gap"], "rnd"],
+    ["Contact popup", ["overlay"], ""]
+  ];
+  let openSecs = []; try { openSecs = JSON.parse(localStorage.getItem("twOpen") || '["Global","Menu"]'); } catch (e) {}
+  const th = Object.assign(document.createElement("div"), { className: "th", innerHTML: "<span>Tweak <small style=\"opacity:.45\">drag to move &middot; build 14 dec 11:48</small></span><span>hide</span>" });
+  let dragged = false;
+  const place = (x, y) => { x = Math.max(0, Math.min(innerWidth - p.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - 40, y));
+    Object.assign(p.style, { left: x + "px", top: y + "px", right: "auto", maxHeight: (innerHeight - y - 12) + "px" }); return [x, y]; };
+  th.style.cursor = "grab"; th.title = "Drag to move";
+  th.addEventListener("pointerdown", e => {
+    if (e.button) return; const r = p.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top, sx = e.clientX, sy = e.clientY; let moved = false;
+    th.setPointerCapture(e.pointerId);
+    const mv = ev => { if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return; moved = true; place(ev.clientX - ox, ev.clientY - oy); };
+    const up = () => { th.removeEventListener("pointermove", mv); th.removeEventListener("pointerup", up);
+      if (moved) { dragged = true; try { localStorage.setItem("twPos", JSON.stringify([parseFloat(p.style.left), parseFloat(p.style.top)])); } catch (er) {} } };
+    th.addEventListener("pointermove", mv); th.addEventListener("pointerup", up);
+  });
+  th.onclick = () => { if (dragged) { dragged = false; return; } p.classList.toggle("min"); th.lastChild.textContent = p.classList.contains("min") ? "show" : "hide"; };
+  const body = Object.assign(document.createElement("div"), { className: "tb" });
+  const fd = document.createElement("details"); fd.open = openSecs.includes("Fonts");
+  fd.ontoggle = () => { const o = [...p.querySelectorAll("details[open] > summary")].map(x => x.textContent); try { localStorage.setItem("twOpen", JSON.stringify(o)); } catch (e) {} };
+  fd.innerHTML = "<summary>Fonts</summary>";
+  const fs = Object.assign(document.createElement("div"), { className: "sec" });
+    const saveF = () => { localStorage.setItem("fonts", JSON.stringify(FONTS)); applyFonts(); };
+  const fontRow = (label, key) => {
+    const r = Object.assign(document.createElement("div"), { className: "fr", innerHTML: `<span>${label}</span><button type="button" class="fp"></button><div class="fl" style="display:none"><input class="fs" placeholder="Search, or type a Google Font name" spellcheck="false"><div class="fi"></div></div>` });
+    const btn = r.querySelector(".fp"), box = r.querySelector(".fl"), search = r.querySelector(".fs"), items = r.querySelector(".fi");
+    const cssVar = key === "head" ? "--fh" : "--fb", wKey = key === "head" ? "headW" : "bodyW";
+    const setBtn = () => { btn.textContent = FONTS[key]; btn.style.fontFamily = fam(FONTS[key]); loadPreview(FONTS[key]); };
+    const pick = f => { FONTS[key] = f; saveF(); setBtn(); box.style.display = "none"; };
+    const addItem = (f, custom) => {
+      const d = Object.assign(document.createElement("div"), { className: "fo" + (custom ? " cu" : ""), textContent: custom ? "Use \u201c" + f + "\u201d from Google Fonts" : f });
+      if (!custom) { loadPreview(f); d.style.fontFamily = fam(f); }
+      d.onmouseenter = () => { loadFam(f, [FONTS[wKey]]); root.style.setProperty(cssVar, fam(f)); };  // live preview on the page
+      d.onclick = () => pick(f); items.append(d);
+    };
+    const fill = q => {
+      items.replaceChildren(); const t = q.trim(), tl = t.toLowerCase();
+      FONT_LIST.filter(f => f.toLowerCase().includes(tl)).forEach(f => addItem(f));
+      if (t && !FONT_LIST.some(f => f.toLowerCase() === tl)) addItem(t, true);
+    };
+    btn.onclick = () => { const open = box.style.display === "none"; box.style.display = open ? "" : "none"; if (open) { search.value = ""; fill(""); search.focus(); } else applyFonts(); };
+    search.oninput = () => fill(search.value);
+    search.onkeydown = e => { if (e.key === "Enter") { const f = items.firstChild; if (f) f.click(); } };
+    box.onmouseleave = () => applyFonts();   // go back to the chosen font when the mouse leaves the list
+    setBtn(); return r;
+  };
+  const weightRow = (label, key) => {
+    const r = Object.assign(document.createElement("div"), { className: "fr", innerHTML: `<span>${label}</span><select>${[300, 400, 500, 600, 700].map(w => `<option value="${w}"${+FONTS[key] === w ? " selected" : ""}>${w}</option>`).join("")}</select>` });
+    r.querySelector("select").onchange = e => { FONTS[key] = +e.target.value; saveF(); };
+    return r;
+  };
+  const tr = Object.assign(document.createElement("div"), { className: "r", innerHTML: `<span>Heading letter spacing (em)</span><input type="number" min="-0.1" max="0.3" step="0.005" value="${FONTS.track}"><input type="range" min="-0.1" max="0.3" step="0.005" value="${FONTS.track}">` });
+  const [tn, tg] = tr.querySelectorAll("input");
+  const setT = v => { if (v === "" || isNaN(+v)) return; FONTS.track = +v; tn.value = tg.value = FONTS.track; saveF(); };
+  tg.oninput = () => setT(tg.value); tn.onchange = () => setT(tn.value);
+  fs.append(fontRow("Menu, titles and captions font", "head"), weightRow("Menu, titles and captions weight", "headW"), tr, fontRow("Body text font", "body"), weightRow("Body text weight", "bodyW"));
+  const hint = Object.assign(document.createElement("div"), { textContent: "Click a font to open the list. Hover a name to preview it on the page, click to keep it. Type to search, or type any name from fonts.google.com.", style: "opacity:.55;font-size:11px;line-height:1.4" });
+  fs.append(hint);
+  const has = n => { const c = document.createElement("canvas").getContext("2d"); c.font = "72px monospace"; const a = c.measureText("mmmmmmmmmwwwli").width; c.font = '72px "' + n + '", monospace'; return c.measureText("mmmmmmmmmwwwli").width !== a; };
+  const fnote = Object.assign(document.createElement("div"), { style: "font-size:12px;margin-top:6px" });
+  const refreshNote = () => { const hn = has("Helvetica Neue"); fnote.textContent = hn ? "Helvetica Neue: found on this computer." : "Helvetica Neue: NOT installed on this computer, so the page shows Arial instead. Install the font (the one Illustrator uses) and reload."; fnote.style.color = hn ? "#8c8" : "#f99"; };
+  refreshNote(); fs.append(fnote); fd.append(fs); body.append(fd);
+  GROUPS.forEach(([name, keys, pages, bar, only]) => {
+    const d = document.createElement("details"); d.open = openSecs.includes(name); d.dataset.pages = pages; if (bar) d.dataset.bar = "1"; if (only) d.dataset.only = "stack";
+    d.ontoggle = () => { const o = [...p.querySelectorAll("details[open] > summary")].map(x => x.textContent); try { localStorage.setItem("twOpen", JSON.stringify(o)); } catch (e) {} };
+    d.innerHTML = "<summary>" + name + "</summary>";
+    const sec = Object.assign(document.createElement("div"), { className: "sec" });
+    keys.forEach(k => {
+      const [, label, min, max, step, unit] = info[k];
+      const r = document.createElement("div"); r.className = "r";
+      r.innerHTML = `<span>${label}${unit ? " (" + unit + ")" : ""}</span><input type="number" min="${min}" max="${max}" step="${step}" value="${CONFIG[k]}"><input type="range" min="${min}" max="${max}" step="${step}" value="${CONFIG[k]}">`;
+      const [num, rng] = r.querySelectorAll("input"); num.dataset.k = rng.dataset.k = k;
+      const set = v => {
+        if (v === "" || isNaN(+v)) return;
+        CONFIG[k] = +v; p.querySelectorAll('input[data-k="' + k + '"]').forEach(i => i.value = CONFIG[k]);
+        localStorage.setItem("cfg", JSON.stringify(CONFIG)); apply(); if (k === "columns" || k === "cardCols" || k === "pCols") render(); if (k === "menuStack") syncPanel();
+      };
+      rng.oninput = () => set(rng.value); num.onchange = () => set(num.value);
+      sec.append(r);
+    });
+    d.append(sec); body.append(d);
+  });
+  const dt = document.createElement("details"); dt.open = openSecs.includes("Project card text"); dt.dataset.pages = "projects project";
+  dt.ontoggle = () => { const o = [...p.querySelectorAll("details[open] > summary")].map(x => x.textContent); try { localStorage.setItem("twOpen", JSON.stringify(o)); } catch (e) {} };
+  dt.innerHTML = "<summary>Project card text</summary>";
+  const ts = Object.assign(document.createElement("div"), { className: "sec" });
+  PROJECTS.forEach(pr => ["title", "meta", "desc"].forEach(f => {
+    const i = Object.assign(document.createElement("input"), { type: "text", value: pr[f] || "", placeholder: pr.id + " " + f, className: "txt" });
+    i.oninput = () => {
+      (TEXT[pr.id] = TEXT[pr.id] || {})[f] = i.value;
+      localStorage.setItem("txt", JSON.stringify(TEXT)); applyText();
+      document.querySelectorAll('.cl[data-id="' + pr.id + '"]').forEach(c => c.textContent = pr.title);
+    };
+    ts.append(i);
+  }));
+  dt.append(ts); body.append(dt);
+  const ft = Object.assign(document.createElement("div"), { className: "tf" });
+  const btn = (t, f) => { const b = Object.assign(document.createElement("button"), { textContent: t }); b.onclick = f; ft.append(b); };
+  btn("Copy settings", e => navigator.clipboard.writeText("const CONFIG = " + JSON.stringify(CONFIG, null, 2) + ";\n\nconst TEXT = " + JSON.stringify(TEXT, null, 2) + ";\n\nconst FONTS = " + JSON.stringify(FONTS, null, 2) + ";").then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy settings", 1500); }));
+  btn("Preview contact", () => ov.classList.toggle("open"));
+  btn("Reset", () => { localStorage.removeItem("cfg"); localStorage.removeItem("txt"); localStorage.removeItem("fonts"); localStorage.removeItem("twPos"); location.reload(); });
+  p.append(th, body, ft);
+  document.body.append(p);
+  try { const sp = JSON.parse(localStorage.getItem("twPos") || "null"); if (sp) place(sp[0], sp[1]); } catch (e) {}
+  addEventListener("resize", () => { if (p.style.left) place(parseFloat(p.style.left), parseFloat(p.style.top)); });
+  syncPanel = () => { const pg = document.body.dataset.page || "projects";
+    p.querySelectorAll("details[data-pages]").forEach(d => { d.hidden = (d.dataset.pages && !d.dataset.pages.split(" ").includes(pg)) || (d.dataset.bar && CONFIG.menuStack === 1) || (d.dataset.only && CONFIG.menuStack !== 1); }); };
+  syncPanel();
+}
+
+applyText(); apply(); applyFonts(); render();
+zoneSync(); addEventListener("resize", zoneSync); if (document.fonts) document.fonts.ready.then(zoneSync); if (window.ResizeObserver) new ResizeObserver(zoneSync).observe(document.querySelector("nav"));
+</script>
+</body>
+</html>
