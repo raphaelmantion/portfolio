@@ -561,14 +561,15 @@ function projectPageNew(p, first) {
   if (!mob) addEventListener("resize", () => { if (document.contains(g)) fixOdd(); });
   setTimeout(fixOdd, 0);
   if (!mob) {   // desktop: one row of pictures. drag it with the mouse, swipe sideways on a trackpad, or use the arrow keys; the vertical wheel keeps scrolling the page
-    let down = false, acc = 0, moved = false;
-    const endDrag = () => { down = false; if (document.pointerLockElement === g) document.exitPointerLock(); };
+    let down = false, acc = 0, moved = false, lockAt = null;
+    const endDrag = () => { down = false; if (document.pointerLockElement === g) document.exitPointerLock(); };   // the browser puts the real mouse back where the lock began, so the drawn cursor goes there too
+    const restore = () => { if (lockAt) { curPos = lockAt; lockAt = null; curUpdate(); } };
     g.addEventListener("dragstart", e => e.preventDefault());
     g.addEventListener("mousedown", e => { if (e.button !== 0 || !e.target.closest(".tile")) return; down = true; acc = 0; moved = false; });
     addEventListener("mousemove", e => {
       if (!down || Math.abs(e.movementX) > 400) return;   // browsers sometimes report one huge bogus jump right when the pointer locks: ignore those
       acc += Math.abs(e.movementX);
-      if (!moved && acc > 5) { moved = true; try { const r = g.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} }   // once it is really a drag, lock the pointer so it can travel past the screen edge
+      if (!moved && acc > 5) { moved = true; lockAt = curPos ? { clientX: curPos.clientX, clientY: curPos.clientY } : null; try { const r = g.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} }   // once it is really a drag, lock the pointer so it can travel past the screen edge
       if (!moved) return;
       const before = g.scrollLeft; g.scrollLeft = before - e.movementX * 2; const used = (before - g.scrollLeft) / 2;   // at either end the row stops, and so does the cursor sideways
       if (document.pointerLockElement === g && curPos) {   // the real pointer is frozen, so move the custom cursor ourselves and wrap it round the screen
@@ -578,7 +579,7 @@ function projectPageNew(p, first) {
       }
     });
     addEventListener("mouseup", endDrag);
-    document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement) down = false; });
+    document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement) { down = false; restore(); } });
     g.addEventListener("click", e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);   // a drag must not open the fullscreen view
     const onKeyRow = e => {
       if (!document.contains(g)) { removeEventListener("keydown", onKeyRow); return; }
