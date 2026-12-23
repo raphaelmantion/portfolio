@@ -116,16 +116,18 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .hm.mob .hmn{z-index:16;left:1.7vw;top:2.85vw;width:auto;white-space:normal;font-size:6.2vw;line-height:.89;letter-spacing:-.045em}
 .hm.mob .hmn .n1,.hm.mob .hmn .t1,.hm.mob .hmn .t2{display:block}
 .hm.mob .hmn .pls{display:none}
-.hm.mob .hmx{position:absolute;z-index:16;right:0;top:0;border:0;background:none;padding:2.44vw 2.18vw 0 14px;height:calc(2.44vw + 29px);display:flex;flex-direction:column;cursor:pointer}
+.hm.mob .hmx{position:absolute;z-index:18;right:0;top:0;border:0;background:none;padding:2.44vw 2.18vw 0 14px;height:calc(2.44vw + 29px);display:flex;flex-direction:column;cursor:pointer}
 .hm.mob .hmx i{display:block;width:4.9vw;height:1px;background:#000;margin-bottom:5.2px;transition:transform .25s ease}
-.hm.mob.open .hmx i:first-child{transform:translateY(3.1px) rotate(45deg)}
-.hm.mob.open .hmx i:last-child{transform:translateY(-3.1px) rotate(-45deg)}
-.hm.mob .hmm{display:none;position:fixed;inset:0;z-index:15;background:var(--bg);padding:26vw 1.7vw 0;font-size:6.2vw;line-height:.89;text-transform:uppercase;letter-spacing:-.045em;font-family:Rinter,Inter,system-ui,sans-serif}
-.hm.mob.open .hmm{display:block}
+.hm.mob.open .hmx i:first-child{transform:translateY(calc(3.1px + 1.7vw)) rotate(45deg) scaleX(1.35)}
+.hm.mob.open .hmx i:last-child{transform:translateY(calc(-3.1px + 1.7vw)) rotate(-45deg) scaleX(1.35)}
+.hm.mob .hmm{display:none;position:fixed;inset:0;z-index:17;background:rgba(255,255,255,.95);align-items:center;justify-content:center;text-align:center;font-size:3.15vw;line-height:6.4vw;letter-spacing:0;font-family:Rinter,Inter,system-ui,sans-serif}
+.hm.mob.open .hmm{display:flex}
 .hm.mob .hmm ul{display:block}
-.hm.mob .hmm li{margin-bottom:.9vw}
-.hm.mob .hmm a{display:block;text-transform:uppercase}
+.hm.mob .hmm a{display:block;text-transform:lowercase}
 .hm.mob .hml{padding:50.76vw 4.05vw 0}
+.hm.mob .sg{--cc:2;--pgSide:0px;--pgGap:0px;grid-auto-rows:auto;padding:50.76vw 4.03vw 4.03vw}
+.hm.mob .sg .tile{width:100%;height:auto;aspect-ratio:var(--ar,4 / 5) !important;border-radius:0}
+.hm.mob .sg .tile .m{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);object-fit:cover}
 .hm.mob .hml .tile{width:100%;height:auto;aspect-ratio:4 / 5 !important;border-radius:0}
 .hm.mob .hml .tile + .tile{margin-top:-1px}
 .hm.mob .hml .tile .m{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
@@ -455,7 +457,7 @@ function tile(it, href, onR) {
 }
 
 const colCount = (k = CONFIG.columns) => innerWidth < 600 ? 1 : innerWidth < 1000 ? Math.min(2, k) : k;
-const studyCols = () => innerWidth < 600 ? 1 : innerWidth < 1000 ? 2 : 5;
+const studyCols = () => MQ_M.matches ? 2 : innerWidth < 600 ? 1 : innerWidth < 1000 ? 2 : 5;
 const curCols = () => (cur === "" || cur === "projects") ? 5 : cur === "rnd" ? studyCols() : colCount();
 let lastN = colCount();
 
@@ -595,6 +597,14 @@ function fillMenu(ul, active) {
   SITE.menu.forEach(([r, l]) => { const li = document.createElement("li"), a = Object.assign(document.createElement("a"), { href: r === "projects" ? "#/" : "#/" + r, textContent: l }); a.dataset.route = r; if (r === active) a.className = "on"; li.append(a); ul.append(li); });
   const cl = document.createElement("li"), ca = Object.assign(document.createElement("a"), { href: "#", textContent: "Contact" }); ca.dataset.contact = ""; cl.append(ca); ul.append(cl);
 }
+function mobChrome(title, active, sub) {
+  const sp = (c, t) => Object.assign(document.createElement("span"), { className: c, textContent: t });
+  const h = Object.assign(document.createElement("h1"), { className: "hmn" });
+  if (sub) { h.append(sp("n1", title), " ", sp("g", "")); h.lastChild.append(sp("t1", "Computer graphics"), sp("pls", " + "), sp("t2", "Art direction")); } else h.append(sp("n1", title));
+  const m = Object.assign(document.createElement("div"), { className: "hmm" }), ul = document.createElement("ul"); fillMenu(ul, active); m.append(ul);
+  const x = Object.assign(document.createElement("button"), { className: "hmx", type: "button", ariaLabel: "Menu" }); x.append(document.createElement("i"), document.createElement("i"));
+  return { h, m, x };
+}
 function homeNew() {
   const items = PROJECTS.filter(p => p.src), mob = MQ_M.matches;
   const w = Object.assign(document.createElement("div"), { className: "hm" + (mob ? " mob" : "") });
@@ -684,6 +694,16 @@ function render() {
     if (p) { const pg = projectPage(p, true); pg.dataset.id = p.id; app.replaceChildren(pg); chain(p); }
     else app.replaceChildren(wrap());
   } else if (page === "rnd") {
+    if (MQ_M.matches) {
+      const w = Object.assign(document.createElement("div"), { className: "hm mob" }), { h, m, x } = mobChrome("Studies", "rnd", false);
+      const g = Object.assign(document.createElement("div"), { className: "sg" });
+      RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = r > 1.2 ? "span 2" : "span 1"; t.style.setProperty("--ar", r > 1.2 ? r : "4 / 5"); }); g.append(t); });
+      const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
+      x.onclick = () => setOpen(!w.classList.contains("open"));
+      m.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
+      const onMQm = () => render(); MQ_M.addEventListener("change", onMQm); homeOff = () => { MQ_M.removeEventListener("change", onMQm); homeOff = null; };
+      w.append(h, x, m, g); app.replaceChildren(w); return;
+    }
     const nw = !MQ_M.matches, n = studyCols(), w = Object.assign(document.createElement("div"), { className: "sp" + (nw ? " nw" : "") });
     const hero = Object.assign(document.createElement("div"), { className: nw ? "hmm" : "phero shero" }), ul = document.createElement("ul");
     fillMenu(ul, "rnd"); hero.append(ul);
