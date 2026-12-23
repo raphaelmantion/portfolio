@@ -113,20 +113,21 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .sp.nw{--u:min(1vw,1.7778vh)}
 /* ---- phone (portrait) home: name block top left, burger top right, one column of pictures ---- */
 .hm.mob{height:auto;overflow:visible;padding-bottom:4.05vw}
-.hm.mob .hmn{z-index:16;left:1.3vw;top:2.8vw;width:auto;white-space:normal;font-size:5.6vw;line-height:.9;letter-spacing:-.05em}
+.hm.mob .hmn{z-index:16;left:1.7vw;top:2.85vw;width:auto;white-space:normal;font-size:6.2vw;line-height:.89;letter-spacing:-.045em}
 .hm.mob .hmn .n1,.hm.mob .hmn .t1,.hm.mob .hmn .t2{display:block}
 .hm.mob .hmn .pls{display:none}
-.hm.mob .hmx{position:absolute;z-index:16;right:0;top:0;border:0;background:none;padding:calc(3vw - 2.15px) 2.6vw 0 14px;height:calc(3vw + 22px);display:flex;flex-direction:column;cursor:pointer}
-.hm.mob .hmx i{display:block;width:10px;height:1px;background:#000;margin-bottom:2.3px;transition:transform .25s ease}
-.hm.mob.open .hmx i:first-child{transform:translateY(1.65px) rotate(45deg)}
-.hm.mob.open .hmx i:last-child{transform:translateY(-1.65px) rotate(-45deg)}
-.hm.mob .hmm{display:none;position:fixed;inset:0;z-index:15;background:var(--bg);padding:24vw 1.3vw 0;font-size:5.6vw;line-height:.9;text-transform:uppercase;letter-spacing:-.05em;font-family:Rinter,Inter,system-ui,sans-serif}
+.hm.mob .hmx{position:absolute;z-index:16;right:0;top:0;border:0;background:none;padding:2.44vw 2.18vw 0 14px;height:calc(2.44vw + 29px);display:flex;flex-direction:column;cursor:pointer}
+.hm.mob .hmx i{display:block;width:4.9vw;height:1px;background:#000;margin-bottom:5.2px;transition:transform .25s ease}
+.hm.mob.open .hmx i:first-child{transform:translateY(3.1px) rotate(45deg)}
+.hm.mob.open .hmx i:last-child{transform:translateY(-3.1px) rotate(-45deg)}
+.hm.mob .hmm{display:none;position:fixed;inset:0;z-index:15;background:var(--bg);padding:26vw 1.7vw 0;font-size:6.2vw;line-height:.89;text-transform:uppercase;letter-spacing:-.045em;font-family:Rinter,Inter,system-ui,sans-serif}
 .hm.mob.open .hmm{display:block}
 .hm.mob .hmm ul{display:block}
 .hm.mob .hmm li{margin-bottom:.9vw}
 .hm.mob .hmm a{display:block;text-transform:uppercase}
 .hm.mob .hml{padding:50.76vw 4.05vw 0}
 .hm.mob .hml .tile{width:100%;height:auto;aspect-ratio:4 / 5 !important;border-radius:0}
+.hm.mob .hml .tile + .tile{margin-top:-1px}
 .hm.mob .hmo{display:none}
 /* ---- projects page ---- */
 .pp{--tileH:calc((100vw - var(--pgSide) * 2 - var(--pgGap) * 4) / 5 * 1.25);--hs:calc(100vh - var(--tileH) - var(--pgBottom));--hs:calc(100dvh - var(--tileH) - var(--pgBottom));--k:max(0px,min(1vw,calc(var(--hs) / 11)));height:100vh;height:100dvh;display:flex;flex-direction:column}
