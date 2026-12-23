@@ -99,7 +99,7 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .hm .hmn .g{color:var(--hd2)}
 :is(.hm,.sp.nw) .hmm{position:absolute;right:calc(var(--u) * 1.07);top:calc(var(--u) * 1.17);z-index:3;font-size:max(calc(var(--u) * .735),12px);line-height:1.2}
 :is(.hm,.sp.nw) .hmm ul{list-style:none;padding:0;display:flex;gap:calc(var(--u) * 1)}
-:is(.hm,.sp.nw) .hmm a{color:var(--dim);cursor:pointer;transition:color .3s ease;text-transform:lowercase}
+:is(.hm,.sp.nw) .hmm a{color:var(--dim);cursor:pointer;transition:color .3s ease;text-transform:uppercase}
 :is(.hm,.sp.nw) .hmm a.on,:is(.hm,.sp.nw) .hmm a:hover{color:#000}
 :is(.hm,.sp.nw) .hmm ul:hover a.on:not(:hover){color:var(--dim)}
 .hm .hmr{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
@@ -124,7 +124,7 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .hm.mob .hmm{display:none;position:fixed;inset:0;z-index:17;background:rgba(255,255,255,.95);align-items:center;justify-content:center;text-align:center;font-size:3.15vw;line-height:6.4vw;letter-spacing:0;font-family:Rinter,Inter,system-ui,sans-serif}
 .hm.mob.open .hmm{display:flex}
 .hm.mob .hmm ul{display:block}
-.hm.mob .hmm a{display:block;text-transform:lowercase}
+.hm.mob .hmm a{display:block;text-transform:uppercase}
 .hm.mob .hml{padding:50.76vw 4.05vw 0}
 .hm.mob .sg{--cc:2;--pgSide:0px;--pgGap:0px;grid-auto-rows:auto;padding:50.76vw 4.03vw 4.03vw}
 .hm.mob .sg .tile{width:100%;height:auto;aspect-ratio:var(--ar,4 / 5) !important;border-radius:0}
@@ -621,7 +621,7 @@ function homeNew() {
     items.forEach(p => list.append(tile({ src: p.src, hover: true, noplay: true, still: p.still }, "#/project/" + p.id)));
     const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
     x.onclick = () => setOpen(!w.classList.contains("open"));
-    m.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
+    m.addEventListener("click", () => setOpen(false));
     const onMQ = () => render(); MQ_M.addEventListener("change", onMQ);
     homeOff = () => { MQ_M.removeEventListener("change", onMQ); homeOff = null; };
     w.append(h, x, m, list); return w;
@@ -701,7 +701,7 @@ function render() {
       RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = r > 1.2 ? "span 2" : "span 1"; t.style.setProperty("--ar", r > 1.2 ? r : "4 / 5"); }); g.append(t); });
       const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
       x.onclick = () => setOpen(!w.classList.contains("open"));
-      m.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
+      m.addEventListener("click", () => setOpen(false));
       const onMQm = () => render(); MQ_M.addEventListener("change", onMQm); homeOff = () => { MQ_M.removeEventListener("change", onMQm); homeOff = null; };
       w.append(h, x, m, g); app.replaceChildren(w); return;
     }
