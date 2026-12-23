@@ -102,7 +102,10 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 :is(.hm,.sp.nw) .hmm a{color:var(--dim);cursor:pointer;transition:color .3s ease;text-transform:uppercase}
 :is(.hm,.sp.nw) .hmm a.on,:is(.hm,.sp.nw) .hmm a:hover{color:#000}
 :is(.hm,.sp.nw) .hmm ul:hover a.on:not(:hover){color:var(--dim)}
-.hm .hmr{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+.hm .hmr{position:absolute;left:0;right:0;bottom:0;overflow-x:clip;overflow-y:visible}
+.hm .hmh{position:absolute;left:0;bottom:calc(100% + var(--u) * .55);white-space:nowrap;font:400 calc(var(--u) * .97)/1 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#000;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.hm .hmh.on{opacity:1}
+.hm .hmh i{font-style:normal;color:var(--hd2);margin-left:.6em}
 .hm .hmt{display:flex;width:max-content;will-change:transform}
 .hm .hmr .tile{flex:none;width:calc(var(--u) * 23.25);height:calc(var(--u) * 29.0625);aspect-ratio:auto !important;border-radius:0}
 .hm .hmo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6%;background:rgba(0,0,0,.6);color:#fff;text-transform:uppercase;font:400 calc(var(--u) * .97)/1.17 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.01em;opacity:0;transition:opacity .25s ease;pointer-events:none}
@@ -133,6 +136,21 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .hm.mob .hml .tile + .tile{margin-top:-1px}
 .hm.mob .hml .tile .m{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
 .hm.mob .hmo{display:none}
+/* ---- project page, same language as the home page ---- */
+.proj.nw.hm{width:auto;height:auto;overflow:visible;margin:0;text-align:left;--k:1vw}
+.proj.nw .pjg{display:grid;grid-template-columns:repeat(var(--pc,4),minmax(0,1fr));grid-auto-flow:dense;gap:0;margin:0;padding:calc(var(--u) * 3.03) 0 0}
+.proj.nw .pjg .tile{width:100%;height:auto;aspect-ratio:4 / 5 !important;border-radius:0}
+.proj.nw .pjg .tile.wide{grid-column:span 2;aspect-ratio:8 / 5 !important}
+.proj.nw .pjg .tile .m{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);object-fit:cover}
+.proj.nw .pcr{padding:calc(var(--u) * 1.6) calc(var(--u) * .48) calc(var(--u) * 2.4);font:400 max(calc(var(--u) * .735),12px)/1.5 Rinter,Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+.proj.nw .pcr div{display:flex;gap:calc(var(--u) * 1)}
+.proj.nw .pcr b{font-weight:400;color:#000;min-width:calc(var(--u) * 9)}
+.proj.nw .pcr span{color:var(--hd2)}
+.proj.nw.mob .pjg{grid-template-columns:repeat(2,minmax(0,1fr));padding:50.76vw 4.03vw 0}
+.proj.nw.mob .pjg .tile.wide{aspect-ratio:var(--r) !important}
+.proj.nw.mob .pjg .tile.hero{grid-column:span 2;aspect-ratio:1 / 1 !important}
+.proj.nw.mob .pcr{padding:6vw 4.03vw 10vw;font-size:3.4vw;line-height:1.5}
+.proj.nw.mob .pcr div{flex-direction:column;gap:0;margin-bottom:2.4vw}
 /* ---- projects page ---- */
 .pp{--tileH:calc((100vw - var(--pgSide) * 2 - var(--pgGap) * 4) / 5 * 1.25);--hs:calc(100vh - var(--tileH) - var(--pgBottom));--hs:calc(100dvh - var(--tileH) - var(--pgBottom));--k:max(0px,min(1vw,calc(var(--hs) / 11)));height:100vh;height:100dvh;display:flex;flex-direction:column}
 .phero{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-transform:uppercase;font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;transform:translateY(calc(var(--hY) * var(--k)))}
@@ -161,15 +179,12 @@ body[data-page="rnd"] nav{display:none}
 .rg .tile .m{object-fit:cover}
 #contact{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(255,255,255,.95)}
 #contact.open{display:flex}
+#contact{gap:calc(var(--u,min(1vw,1.7778vh)) * .35);--u:min(1vw,1.7778vh)}
+#contact .ci{display:block;border:0;background:none;padding:0;color:#000;text-decoration:none;text-align:center;cursor:pointer;font:400 calc(var(--u) * 2.25)/1.12 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;transition:color .3s ease}
+#contact .ci.lnk{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.12em}
+@media(hover:hover){#contact:hover .ci:not(:hover){color:var(--dim)}}
+@media(max-width:900px) and (orientation:portrait){#contact{gap:1vw}#contact .ci{font-size:6.2vw;line-height:1.12;letter-spacing:-.045em}}
 button{font:inherit;cursor:pointer}
-#contact{flex-direction:row;gap:28px}
-#contact .ci{position:relative;width:56px;height:56px;border:0;background:transparent;color:#000;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .18s ease-in-out;text-decoration:none}
-#contact .ci svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;overflow:visible}
-#contact .ci:hover,#contact .ci:focus-visible,#contact .ci.done{opacity:1;outline:0}
-@media(hover:hover){#contact:hover .ci:not(:hover){opacity:.3}#contact:hover .ci:not(:hover) span{opacity:0}}
-#contact .ci span{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:Rinter,Inter,system-ui,sans-serif;font-weight:400;text-transform:lowercase;font-size:max(calc(min(1vw,1.7778vh) * .735),12px);line-height:1;letter-spacing:0;color:#000;opacity:0;pointer-events:none;transition:opacity .18s ease-in-out}
-#contact .ci:hover span,#contact .ci:focus-visible span,#contact .ci.done span{opacity:1}
-@media(hover:none){#contact{flex-direction:column;gap:56px}#contact .ci span{opacity:1;pointer-events:auto;padding:12px 16px;top:calc(100% - 2px)}}
 #tw{position:fixed;right:12px;top:12px;z-index:30;width:276px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;border-radius:10px;background:rgba(22,22,22,.97);border:1px solid #333;font-size:12px;color:#ddd;overflow:hidden}
 #tw .th{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid #2c2c2c;font-weight:500;cursor:pointer;user-select:none}
 #tw .tb{overflow:auto;flex:1}
@@ -488,7 +503,48 @@ function alignCaptions() {
 }
 addEventListener("resize", alignCaptions);
 if (document.fonts) document.fonts.ready.then(alignCaptions);
+const OLDPROJ = /[?&]oldproj\b/.test(location.search + location.hash);
+function projectPageNew(p, first) {
+  const mob = MQ_M.matches;
+  const w = Object.assign(document.createElement("div"), { className: "proj nw hm" + (mob ? " mob" : "") });
+  const sub = [p.meta || "Case study", p.by].filter(Boolean);
+  let h, m, x;
+  if (mob) ({ h, m, x } = mobChrome(p.title, "", sub));
+  else {
+    const sp = (c, t) => Object.assign(document.createElement("span"), { className: c, textContent: t });
+    h = Object.assign(document.createElement("h1"), { className: "hmn" }); h.append(sp("n1", p.title), " ", sp("g", ""));
+    sub.forEach((t, i) => { if (i) h.lastChild.append(sp("pls", " / ")); h.lastChild.append(sp("t" + (i + 1), t)); });
+    if (first) { m = Object.assign(document.createElement("div"), { className: "hmm" }); const ul = document.createElement("ul"); fillMenu(ul, ""); m.append(ul); }
+  }
+  w.append(h);
+  if (first && mob) {
+    const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
+    x.onclick = () => setOpen(!w.classList.contains("open"));
+    m.addEventListener("click", () => setOpen(false));
+    w.append(x, m);
+    const onMQp = () => render(); MQ_M.addEventListener("change", onMQp); homeOff = () => { MQ_M.removeEventListener("change", onMQp); homeOff = null; };
+  } else if (first && m) w.append(m);
+  const g = Object.assign(document.createElement("div"), { className: "pjg" });
+  const files = (p.files && p.files.length) ? p.files : Array(6).fill(null);
+  g.style.setProperty("--pc", files.length === 5 ? 5 : files.length === 6 ? 3 : 4);   // columns follow the picture count so the last row is never half empty
+  files.forEach(f => {
+    if (!f) { g.append(Object.assign(document.createElement("div"), { className: "tile empty" })); return; }
+    const tl = Object.assign(document.createElement("div"), { className: "tile" });
+    tl.append(media(f, r => { if (r > 1.2) { tl.classList.add("wide"); tl.style.setProperty("--r", r); } fixOdd(); }));
+    g.append(tl);
+  });
+  // phone: two columns; if the portrait pictures are an odd number the first one spans both columns so the grid ends clean
+  const fixOdd = () => { const po = [...g.children].filter(t => !t.classList.contains("wide") && !t.classList.contains("empty")); g.querySelectorAll(".hero").forEach(t => t.classList.remove("hero")); if (po.length % 2 && po[0]) po[0].classList.add("hero"); };
+  w.append(g);
+  if (p.credits && p.credits.length) {
+    const c = Object.assign(document.createElement("div"), { className: "pcr" });
+    p.credits.forEach(t => { const i = t.indexOf(" : "), r = document.createElement("div"); r.append(Object.assign(document.createElement("b"), { textContent: i < 0 ? t : t.slice(0, i) })); if (i >= 0) r.append(Object.assign(document.createElement("span"), { textContent: t.slice(i + 3) })); c.append(r); });
+    w.append(c);
+  }
+  return w;
+}
 function projectPage(p, first) {
+  if (!OLDPROJ) return projectPageNew(p, first);
   const w = Object.assign(document.createElement("div"), { className: "proj" });
   if (first) { const m = Object.assign(document.createElement("div"), { className: "pjm" }), ul = document.createElement("ul"); fillMenu(ul, ""); m.append(ul); w.append(m); }
   const t = Object.assign(document.createElement("div"), { className: "pjt" }), inner = document.createElement("div");
@@ -601,7 +657,8 @@ function fillMenu(ul, active) {
 function mobChrome(title, active, sub) {
   const sp = (c, t) => Object.assign(document.createElement("span"), { className: c, textContent: t });
   const h = Object.assign(document.createElement("h1"), { className: "hmn" });
-  if (sub) { h.append(sp("n1", title), " ", sp("g", "")); h.lastChild.append(sp("t1", "Computer graphics"), sp("pls", " + "), sp("t2", "Art direction")); } else h.append(sp("n1", title));
+  h.append(sp("n1", title));
+  if (sub && sub.length) { h.append(" ", sp("g", "")); sub.forEach((x, i) => { if (i) h.lastChild.append(sp("pls", " / ")); h.lastChild.append(sp("t" + (i + 1), x)); }); }
   const m = Object.assign(document.createElement("div"), { className: "hmm" }), ul = document.createElement("ul"); fillMenu(ul, active); m.append(ul);
   const x = Object.assign(document.createElement("button"), { className: "hmx", type: "button", ariaLabel: "Menu" }); x.append(document.createElement("i"), document.createElement("i"));
   return { h, m, x };
@@ -618,7 +675,7 @@ function homeNew() {
   if (mob) {
     const x = Object.assign(document.createElement("button"), { className: "hmx", type: "button", ariaLabel: "Menu" }); x.append(document.createElement("i"), document.createElement("i"));
     const list = Object.assign(document.createElement("div"), { className: "hml" });
-    items.forEach(p => list.append(tile({ src: p.src, hover: true, noplay: true, still: p.still }, "#/project/" + p.id)));
+    items.forEach(p => list.append(tile({ src: p.src, hover: true, still: p.still }, "#/project/" + p.id)));
     const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
     x.onclick = () => setOpen(!w.classList.contains("open"));
     m.addEventListener("click", () => setOpen(false));
@@ -630,9 +687,19 @@ function homeNew() {
   const row = Object.assign(document.createElement("div"), { className: "hmr" }), strip = Object.assign(document.createElement("div"), { className: "hmt" });
   row.append(strip); w.append(h, m, row);
   // the row repeats itself so it never ends; no hover animation (pictures stay still)
-  const addSet = () => items.forEach(p => { const t = tile({ src: p.src, hover: true, noplay: true, still: p.still }, "#/project/" + p.id), o = Object.assign(document.createElement("div"), { className: "hmo" }); [p.title || p.id, p.meta].filter(Boolean).forEach(x => o.append(Object.assign(document.createElement("span"), { textContent: x }))); t.append(o); strip.append(t); });
-  let setW = 1, pos = 0, target = 0, raf = 0;
-  const paint = () => { strip.style.transform = "translate3d(" + (-(((pos % setW) + setW) % setW)) + "px,0,0)"; };
+  const addSet = () => items.forEach(p => strip.append(tile({ src: p.src, hover: true, still: p.still }, "#/project/" + p.id)));
+  let setW = 1, pos = 0, target = 0, raf = 0, hov = null;
+  const lab = Object.assign(document.createElement("div"), { className: "hmh" }); row.append(lab);
+  const placeLab = () => { if (hov) lab.style.transform = "translateX(" + Math.round(hov.getBoundingClientRect().left) + "px)"; };
+  strip.addEventListener("mouseover", e => {
+    const t = e.target.closest(".tile"); if (!t || t === hov) return; hov = t;
+    const p = items.find(x => "project/" + encodeURIComponent(x.id) === t.dataset.route || "project/" + x.id === t.dataset.route);
+    lab.replaceChildren(document.createTextNode((p && (p.title || p.id)) || ""));
+    if (p && p.meta) lab.append(Object.assign(document.createElement("i"), { textContent: p.meta }));
+    placeLab(); lab.classList.add("on");
+  });
+  strip.addEventListener("mouseleave", () => { hov = null; lab.classList.remove("on"); });
+  const paint = () => { strip.style.transform = "translate3d(" + (-(((pos % setW) + setW) % setW)) + "px,0,0)"; placeLab(); };
   const build = () => {
     strip.replaceChildren(); addSet(); requestAnimationFrame(() => {
       const f = strip.children[0], r = f && f.getBoundingClientRect(); if (!r || !r.width) return;
@@ -743,19 +810,12 @@ function openLB(src) { const m = media(src); m.className = "lbm"; lb.replaceChil
 
 /* contact overlay */
 const ov = document.getElementById("contact");
-const ICON = {
-  email: '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14"/><path d="M2.8 6.2 12 13.4l9.2-7.2"/></svg>',
-  phone: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4"/><path d="M10.2 17.8h3.6"/></svg>',
-  insta: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4.6"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.25" fill="currentColor" stroke="none"/></svg>'
-};
 CONTACT.forEach(c => {
-  const b = Object.assign(document.createElement(c.href ? "a" : "button"), { className: "ci", innerHTML: ICON[c.icon] + "<span></span>" });
+  const b = Object.assign(document.createElement(c.href ? "a" : "button"), { className: "ci" + (c.href ? " lnk" : ""), textContent: c.text });
   if (c.href) { b.href = c.href; b.target = "_blank"; b.rel = "noopener"; } else b.type = "button";
-  const t = b.querySelector("span"); t.textContent = c.text;
-  b.setAttribute("aria-label", c.text);
   if (!c.href) b.onclick = () => navigator.clipboard.writeText(c.copy || c.text).then(() => {
-    t.textContent = "Copied to clipboard"; b.classList.add("done");
-    setTimeout(() => { t.textContent = c.text; b.classList.remove("done"); }, 1500);
+    b.textContent = "Copied to clipboard";
+    setTimeout(() => { b.textContent = c.text; }, 1500);
   });
   ov.append(b);
 });
