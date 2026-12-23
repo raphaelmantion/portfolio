@@ -43,8 +43,12 @@ window.MEDIA = {
     ]},
     {"id": "Stradivarius", "cover": "media/project4-Stradivarius/cover.jpg", "files": [
     ]},
-    {"id": "Annemarie Borlind", "cover": "media/project5-Annemarie Borlind/1 cover.mp4", "files": [
-      {"src": "media/project5-Annemarie Borlind/1 cover.mp4"},
+    {"id": "Annemarie Borlind", "cover": "media/project5-Annemarie Borlind/1 cover.jpg", "files": [
+      {"src": "media/project5-Annemarie Borlind/1 cover.jpg"},
+      {"src": "media/project5-Annemarie Borlind/2.mp4"},
+      {"src": "media/project5-Annemarie Borlind/3.mp4"},
+      {"src": "media/project5-Annemarie Borlind/4.jpg"},
+      {"src": "media/project5-Annemarie Borlind/5.jpg"},
     ]},
   ]
 };
