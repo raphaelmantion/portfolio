@@ -31,7 +31,6 @@ window.MEDIA = {
       {"src": "media/project2-Paris Saint Germain/4.jpg"},
       {"src": "media/project2-Paris Saint Germain/5.jpg"},
       {"src": "media/project2-Paris Saint Germain/6.mp4"},
-      {"src": "media/project2-Paris Saint Germain/7.mp4"},
     ]},
     {"id": "1664", "cover": "media/project3-1664/1 cover.mp4", "files": [
       {"src": "media/project3-1664/1 cover.mp4"},

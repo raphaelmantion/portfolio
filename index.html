@@ -65,9 +65,12 @@ body[data-page="rnd"] .wrap{--W:calc((100vw - var(--zone,0px)) * var(--rndW) / 1
 #cur svg{display:block;width:100%;height:100%;transition:transform .2s ease;stroke:#fff;stroke-width:1.2;fill:none;overflow:visible}
 #cur .a,#cur .b{transition:transform .2s ease;transform-origin:15px 15px}
 #cur[data-s=minus] .b{transform:scaleY(0)}
+#cur .arr{opacity:0;transition:opacity .15s ease}
+#cur[data-s=arrows] .arr{opacity:1}
+#cur[data-s=arrows] .a,#cur[data-s=arrows] .b{opacity:0}
 #cur[data-s=x]{transform-box:fill-box}
 #cur[data-s=x] svg{transform:rotate(45deg)}
-@media(hover:hover){html.hascur #lb,html.hascur #lb *,html.hascur .proj.nw .pjg .tile,html.hascur .sg .tile,html.hascur .rg .tile{cursor:none !important}}
+@media(hover:hover){html.hascur #lb,html.hascur #lb *,html.hascur .proj.nw:not(.mob) .pjg,html.hascur .proj.nw:not(.mob) .pjg .tile,html.hascur .sg .tile,html.hascur .rg .tile{cursor:none !important}}
 body[data-page="project"] nav{display:none}
 .proj{width:min(calc(var(--pjW) * 1vw),100% - 24px);margin:0 auto 100px;text-align:center;--k:1vw}
 .pjm,.pjt{font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase}
@@ -159,6 +162,7 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .proj.nw:not(.mob) .pjg::-webkit-scrollbar{display:none}
 .proj.nw:not(.mob) .pjg .tile{flex:none;width:auto;height:var(--ph)}
 .proj.nw:not(.mob) .pjg .tile.wide{grid-column:auto;aspect-ratio:var(--r) !important}
+.proj.nw.lastp{min-height:100vh;min-height:100dvh}
 .proj.nw.mob .pjg{grid-template-columns:minmax(0,1fr);padding:50.76vw 4.03vw 0}
 .proj.nw.mob .pjg .tile.wide{grid-column:auto;aspect-ratio:var(--r) !important}
 .proj.nw.mob .pcr{padding:3.2vw 4.03vw 1.1vw;font-size:3.4vw;line-height:1.5}
@@ -528,6 +532,7 @@ function projectPageNew(p, first) {
     sub.forEach((t, i) => { if (i) h.lastChild.append(sp("pls", " / ")); h.lastChild.append(sp("t" + (i + 1), t)); });
     if (first) { m = Object.assign(document.createElement("div"), { className: "hmm" }); const ul = document.createElement("ul"); fillMenu(ul, ""); m.append(ul); }
   }
+  if (PROJECTS.indexOf(p) === PROJECTS.length - 1) w.classList.add("lastp");   // the last project is at least one screen high, so its title can scroll all the way to the top
   w.append(h);
   if (first && mob) {
     const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
@@ -547,13 +552,42 @@ function projectPageNew(p, first) {
     g.append(tl);
   });
   // phone: two columns; if the portrait pictures are an odd number the first one spans both columns so the grid ends clean
-  const fixOdd = () => {};
-  if (!mob) g.addEventListener("wheel", e => {   // desktop: one row of pictures; the mouse wheel moves it sideways, and hands over to the page once the row hits its end
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    const max = g.scrollWidth - g.clientWidth, d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-    if (max <= 0 || (d > 0 && g.scrollLeft >= max - 1) || (d < 0 && g.scrollLeft <= 1)) return;
-    e.preventDefault(); g.scrollLeft = Math.max(0, Math.min(max, g.scrollLeft + d));
-  }, { passive: false });
+  // desktop: one row height for every project (exactly 3 portrait pictures across the screen, the 1664 look), wide pictures just get wider
+  const fixOdd = () => {
+    if (mob || !g.clientWidth) return;
+    const u = Math.min(innerWidth / 100, innerHeight * 1.7778 / 100);
+    g.style.setProperty("--ph", Math.round(Math.min(g.clientWidth / 2.4, innerHeight - u * 9)) + "px");
+  };
+  if (!mob) addEventListener("resize", () => { if (document.contains(g)) fixOdd(); });
+  setTimeout(fixOdd, 0);
+  if (!mob) {   // desktop: one row of pictures. drag it with the mouse, swipe sideways on a trackpad, or use the arrow keys; the vertical wheel keeps scrolling the page
+    let down = false, acc = 0, moved = false;
+    const endDrag = () => { down = false; if (document.pointerLockElement === g) document.exitPointerLock(); };
+    g.addEventListener("dragstart", e => e.preventDefault());
+    g.addEventListener("mousedown", e => { if (e.button !== 0 || !e.target.closest(".tile")) return; down = true; acc = 0; moved = false; });
+    addEventListener("mousemove", e => {
+      if (!down || Math.abs(e.movementX) > 400) return;   // browsers sometimes report one huge bogus jump right when the pointer locks: ignore those
+      acc += Math.abs(e.movementX);
+      if (!moved && acc > 5) { moved = true; try { const r = g.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} }   // once it is really a drag, lock the pointer so it can travel past the screen edge
+      if (!moved) return;
+      const before = g.scrollLeft; g.scrollLeft = before - e.movementX; const used = before - g.scrollLeft;   // at either end the row stops, and so does the cursor sideways
+      if (document.pointerLockElement === g && curPos) {   // the real pointer is frozen, so move the custom cursor ourselves and wrap it round the screen
+        curPos.clientX = ((curPos.clientX + used) % innerWidth + innerWidth) % innerWidth;
+        curPos.clientY = Math.min(innerHeight - 1, Math.max(0, curPos.clientY + e.movementY));
+        curUpdate();
+      }
+    });
+    addEventListener("mouseup", endDrag);
+    document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement) down = false; });
+    g.addEventListener("click", e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);   // a drag must not open the fullscreen view
+    const onKeyRow = e => {
+      if (!document.contains(g)) { removeEventListener("keydown", onKeyRow); return; }
+      if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || lb.classList.contains("open") || /input|textarea/i.test(e.target.tagName)) return;
+      const r = g.getBoundingClientRect(); if (r.top > innerHeight / 2 || r.bottom < innerHeight / 2) return;   // only the row in the middle of the screen
+      e.preventDefault(); g.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * (g.firstElementChild ? g.firstElementChild.getBoundingClientRect().width : 400), behavior: "smooth" });
+    };
+    addEventListener("keydown", onKeyRow);
+  }
   w.append(g);
   if (p.credits && p.credits.length) {
     const c = Object.assign(document.createElement("div"), { className: "pcr" });
@@ -837,7 +871,7 @@ lb.addEventListener("click", e => {
 });
 lb.addEventListener("mousemove", e => { if (lb.classList.contains("zoom")) lbOrigin(e); });
 /* custom cursor: a thin + over pictures that open, a - when zoomed in, a x on the empty space that closes */
-const curEl = Object.assign(document.createElement("div"), { id: "cur", innerHTML: '<svg viewBox="0 0 30 30"><path class="a" d="M5 15H25"/><path class="b" d="M15 5V25"/></svg>' });
+const curEl = Object.assign(document.createElement("div"), { id: "cur", innerHTML: '<svg viewBox="0 0 30 30"><path class="a" d="M5 15H25"/><path class="b" d="M15 5V25"/><path class="arr" d="M3 15H27M8 10L3 15L8 20M22 10L27 15L22 20"/></svg>' });
 document.body.append(curEl);
 let curPos = null;
 const curUpdate = () => {
@@ -845,11 +879,12 @@ const curUpdate = () => {
   curEl.style.transform = "translate(" + curPos.clientX + "px," + curPos.clientY + "px)";
   const t = document.elementFromPoint(curPos.clientX, curPos.clientY); let st = null;
   if (lb.classList.contains("open")) { const m = lb.querySelector(".lbm"); st = m && t === m && inPic(m, curPos) ? (lb.classList.contains("zoom") ? "minus" : "plus") : "x"; }
-  else if (t && t.closest(".proj.nw .pjg .tile:not(.empty), .sg .tile, .rg .tile")) st = "plus";
+  else if (document.pointerLockElement || (t && t.closest(".proj.nw:not(.mob) .pjg .tile"))) st = "arrows";
+  else if (t && t.closest(".sg .tile, .rg .tile")) st = "plus";
   if (st) curEl.dataset.s = st; curEl.classList.toggle("on", !!st);
 };
 if (matchMedia("(hover:hover)").matches) {
-  addEventListener("mousemove", e => { document.documentElement.classList.add("hascur"); curPos = { clientX: e.clientX, clientY: e.clientY }; curUpdate(); }, { passive: true });
+  addEventListener("mousemove", e => { document.documentElement.classList.add("hascur"); if (document.pointerLockElement) return; curPos = { clientX: e.clientX, clientY: e.clientY }; curUpdate(); }, { passive: true });
   new MutationObserver(() => setTimeout(curUpdate, 0)).observe(lb, { attributes: true, attributeFilter: ["class"] });   // opening, zooming or closing changes the state without the mouse moving
 }
 lb.addEventListener("wheel", e => e.preventDefault(), { passive: false });
