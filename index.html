@@ -460,7 +460,7 @@ function media(src, onRatio, hoverPlay, manual) {
     if (w && h) onRatio(w / h);
   });
   if (v) {
-    e.loop = e.muted = e.defaultMuted = e.playsInline = true; e.autoplay = !hoverPlay;
+    e.loop = e.muted = e.defaultMuted = e.playsInline = true; e.disablePictureInPicture = true; e.setAttribute("controlslist", "nodownload nofullscreen noremoteplayback"); e.autoplay = !hoverPlay;
     e.volume = 0; e.setAttribute("muted", ""); e.preload = "metadata"; if (!hoverPlay) io.observe(e);
   } else { e.alt = ""; e.loading = "lazy"; }
   const base = src.replace(/\.(png|jpe?g|webp)$/i, "");
@@ -570,7 +570,7 @@ function projectPageNew(p, first) {
       acc += Math.abs(e.movementX);
       if (!moved && acc > 5) { moved = true; try { const r = g.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} }   // once it is really a drag, lock the pointer so it can travel past the screen edge
       if (!moved) return;
-      const before = g.scrollLeft; g.scrollLeft = before - e.movementX; const used = before - g.scrollLeft;   // at either end the row stops, and so does the cursor sideways
+      const before = g.scrollLeft; g.scrollLeft = before - e.movementX * 2; const used = (before - g.scrollLeft) / 2;   // at either end the row stops, and so does the cursor sideways
       if (document.pointerLockElement === g && curPos) {   // the real pointer is frozen, so move the custom cursor ourselves and wrap it round the screen
         curPos.clientX = ((curPos.clientX + used) % innerWidth + innerWidth) % innerWidth;
         curPos.clientY = Math.min(innerHeight - 1, Math.max(0, curPos.clientY + e.movementY));
