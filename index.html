@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>raphael mantion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap">
 <style>@font-face{font-family:"HNB";font-weight:700;font-style:normal;src:url("HelveticaNeueBold.otf") format("opentype");ascent-override:71.4%;descent-override:19.8%;line-gap-override:0%}
+@font-face{font-family:"Rinter";font-weight:400;font-style:normal;src:local("Rinter"),local("Rinter Regular"),url("Rinter-Regular.woff2") format("woff2"),url("Rinter-Regular.otf") format("opentype"),url("Rinter-Regular.ttf") format("truetype"),url("Rinter.otf") format("opentype"),url("Rinter.ttf") format("truetype")}
 html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 
 :root{--fh:"Albert Sans",system-ui,sans-serif;--fhw:500;--fb:"Instrument Sans",system-ui,sans-serif;--fbw:400;--track:0em;--bgv:1;--fgv:222;--bg:rgb(var(--bgv),var(--bgv),var(--bgv));--fg:rgb(var(--fgv),var(--fgv),var(--fgv))}
@@ -74,11 +75,11 @@ body[data-page="project"] nav{display:none}
 .pjs.stack{flex-direction:column;align-items:center;width:auto;min-width:0;padding:0;line-height:var(--hLine)}
 .pjs.stack span{padding-right:calc(var(--hSmallTrack) * -1)}
 .pjg{margin-top:calc(var(--pjGridTop) * 1vw);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--pGap)}
-.pjc{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:calc(var(--pjCredTop) * 1vw);padding-bottom:calc(var(--pjCredTop) * .6vw);font-family:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;font-size:max(calc(var(--pjCred) * 1vw),11px);line-height:1.12;letter-spacing:-.01em}
+.pjc{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:calc(var(--pjCredTop) * 1vw);padding-bottom:calc(var(--pjCredTop) * .6vw);font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:max(calc(var(--pjCred) * 1vw),11px);line-height:1.12;letter-spacing:-.011em}
 .pjc .pjh{font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase;font-size:max(1.45vw,18.85px);line-height:1;letter-spacing:var(--hNameTrack);margin-bottom:calc(var(--pjCredGap) * 1vw * 2)}
 .pjc .pjg2{display:flex;flex-direction:column;align-items:center;gap:.4em;margin-bottom:calc(var(--pjCredGap) * 1vw)}
-.pjc .pjg2 b{font-weight:500;color:#000}
-.pjc .pjg2 span{color:#cfcfcf;font-weight:400}
+.pjc .pjg2 b{font-weight:700;color:#000}
+.pjc .pjg2 span{color:var(--hd2);font-weight:700}
 .pjg .tile{width:calc((100% - var(--pGap)) / 2);aspect-ratio:4 / 5 !important;border-radius:var(--corners)}
 .pjg .tile.wide{width:100%;aspect-ratio:var(--r) !important}
 .pjg .tile .m{object-fit:cover}
@@ -92,6 +93,41 @@ html[data-menu="right"] nav a{color:var(--dim);transition:color .4s ease}
 html[data-menu="right"] nav a.on{color:var(--fg)}
 /* ---- home: full-bleed picture, big name ---- */
 .bigt{font:var(--fhw) calc(var(--titleSize) * var(--bu,1vw))/1 var(--fh);letter-spacing:var(--trackTitle);padding:0 calc(var(--bu,1vw) * 2)}
+/* ---- new home: big name line top left, small menu top right, one row of pictures along the bottom (add ?old for the previous home) ---- */
+.hm{--u:min(1vw,1.7778vh);position:relative;height:100vh;height:100dvh;overflow:hidden;font-family:Rinter,Inter,system-ui,sans-serif;font-weight:400}
+.hm .hmn{position:absolute;left:calc(var(--u) * .48);top:calc(var(--u) * .76);margin:0;white-space:nowrap;font:400 calc(var(--u) * 2.25)/1 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:#000}
+.hm .hmn .g{color:var(--hd2)}
+:is(.hm,.sp.nw) .hmm{position:absolute;right:calc(var(--u) * 1.07);top:calc(var(--u) * 1.17);z-index:3;font-size:max(calc(var(--u) * .735),12px);line-height:1.2}
+:is(.hm,.sp.nw) .hmm ul{list-style:none;padding:0;display:flex;gap:calc(var(--u) * 1)}
+:is(.hm,.sp.nw) .hmm a{color:var(--dim);cursor:pointer;transition:color .3s ease;text-transform:lowercase}
+:is(.hm,.sp.nw) .hmm a.on,:is(.hm,.sp.nw) .hmm a:hover{color:#000}
+:is(.hm,.sp.nw) .hmm ul:hover a.on:not(:hover){color:var(--dim)}
+.hm .hmr{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+.hm .hmt{display:flex;width:max-content;will-change:transform}
+.hm .hmr .tile{flex:none;width:calc(var(--u) * 23.25);height:calc(var(--u) * 29.0625);aspect-ratio:auto !important;border-radius:0}
+.hm .hmo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6%;background:rgba(0,0,0,.6);color:#fff;text-transform:uppercase;font:400 calc(var(--u) * .97)/1.17 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.01em;opacity:0;transition:opacity .25s ease;pointer-events:none}
+.hm .hmr .tile:hover .hmo{opacity:1}
+.hm .hmr .tile .m{object-fit:cover}
+.sp.nw{position:relative;font-family:Rinter,Inter,system-ui,sans-serif}
+.sp.nw .sg{--pgSide:5px;--pgGap:5px;padding:calc(var(--u) * 2.83) 5px 5px}
+.sp.nw{--u:min(1vw,1.7778vh)}
+/* ---- phone (portrait) home: name block top left, burger top right, one column of pictures ---- */
+.hm.mob{height:auto;overflow:visible;padding-bottom:4.05vw}
+.hm.mob .hmn{z-index:16;left:1.3vw;top:2.8vw;width:auto;white-space:normal;font-size:5.6vw;line-height:.9;letter-spacing:-.05em}
+.hm.mob .hmn .n1,.hm.mob .hmn .t1,.hm.mob .hmn .t2{display:block}
+.hm.mob .hmn .pls{display:none}
+.hm.mob .hmx{position:absolute;z-index:16;right:0;top:0;border:0;background:none;padding:calc(3vw - 2.15px) 2.6vw 0 14px;height:calc(3vw + 22px);display:flex;flex-direction:column;cursor:pointer}
+.hm.mob .hmx i{display:block;width:10px;height:1px;background:#000;margin-bottom:2.3px;transition:transform .25s ease}
+.hm.mob.open .hmx i:first-child{transform:translateY(1.65px) rotate(45deg)}
+.hm.mob.open .hmx i:last-child{transform:translateY(-1.65px) rotate(-45deg)}
+.hm.mob .hmm{display:none;position:fixed;inset:0;z-index:15;background:var(--bg);padding:24vw 1.3vw 0;font-size:5.6vw;line-height:.9;text-transform:uppercase;letter-spacing:-.05em;font-family:Rinter,Inter,system-ui,sans-serif}
+.hm.mob.open .hmm{display:block}
+.hm.mob .hmm ul{display:block}
+.hm.mob .hmm li{margin-bottom:.9vw}
+.hm.mob .hmm a{display:block;text-transform:uppercase}
+.hm.mob .hml{padding:50.76vw 4.05vw 0}
+.hm.mob .hml .tile{width:100%;height:auto;aspect-ratio:4 / 5 !important;border-radius:0}
+.hm.mob .hmo{display:none}
 /* ---- projects page ---- */
 .pp{--tileH:calc((100vw - var(--pgSide) * 2 - var(--pgGap) * 4) / 5 * 1.25);--hs:calc(100vh - var(--tileH) - var(--pgBottom));--hs:calc(100dvh - var(--tileH) - var(--pgBottom));--k:max(0px,min(1vw,calc(var(--hs) / 11)));height:100vh;height:100dvh;display:flex;flex-direction:column}
 .phero{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-transform:uppercase;font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;transform:translateY(calc(var(--hY) * var(--k)))}
@@ -126,7 +162,7 @@ button{font:inherit;cursor:pointer}
 #contact .ci svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;overflow:visible}
 #contact .ci:hover,#contact .ci:focus-visible,#contact .ci.done{opacity:1;outline:0}
 @media(hover:hover){#contact:hover .ci:not(:hover){opacity:.3}#contact:hover .ci:not(:hover) span{opacity:0}}
-#contact .ci span{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase;font-size:max(calc(var(--hSmall) * 1vw),11px);line-height:1;letter-spacing:var(--hSmallTrack);color:#000;opacity:0;pointer-events:none;transition:opacity .18s ease-in-out}
+#contact .ci span{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:Rinter,Inter,system-ui,sans-serif;font-weight:400;text-transform:lowercase;font-size:max(calc(min(1vw,1.7778vh) * .735),12px);line-height:1;letter-spacing:0;color:#000;opacity:0;pointer-events:none;transition:opacity .18s ease-in-out}
 #contact .ci:hover span,#contact .ci:focus-visible span,#contact .ci.done span{opacity:1}
 @media(hover:none){#contact{flex-direction:column;gap:56px}#contact .ci span{opacity:1}}
 #tw{position:fixed;right:12px;top:12px;z-index:30;width:276px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;border-radius:10px;background:rgba(22,22,22,.97);border:1px solid #333;font-size:12px;color:#ddd;overflow:hidden}
@@ -155,7 +191,6 @@ button{font:inherit;cursor:pointer}
 #tw button{padding:5px 9px;border-radius:6px;border:1px solid #444;background:#222;color:#eee}
 #tw .txt{width:100%;margin-bottom:6px;padding:5px;border-radius:5px;border:1px solid #444;background:#111;color:#eee;font:inherit}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 <nav>
@@ -285,7 +320,8 @@ const PROJECTS = (M.projects || []).map(p => ({
 }));
 // Text overrides per project id (the part of the folder name after "projectN-")
 const TEXT = {
-  "Paris Saint Germain": { "title": "Paris Saint-Germain", "meta": "Case study", "by": "Dragon Rouge Paris", "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud", "3D + Motion : Raphael Mantion"] },
+  "Paris Saint Germain": { "title": "Paris Saint-Germain", "meta": "Case study", "by": "Dragon Rouge Paris", "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud", "3D : Raphael Mantion"] },
+  "Annemarie Borlind": { "title": "Annemarie Börlind", "meta": "Case study", "by": "Dragon Rouge Paris", "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud", "3D : Raphael Mantion"] },
   "The Demon's Share": { "meta": "Product showcase", "by": "Spec project" },
   "1664": { "title": "1664", "meta": "Case study", "by": "Dragon Rouge Paris", "stack": true, "still": 1.48, "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud + Matthieu Bourlon", "3D : Raphael Mantion", "Motion design : Nathan Villiers"] },
   "psg": { "title": "Paris Saint Germain", "meta": "2026 — Case study" },
@@ -406,7 +442,7 @@ function tile(it, href, onR) {
     const m = media(it.src, it.free ? r => { t.style.aspectRatio = r; if (onR) onR(r); } : null, !!(it.card || it.hc || it.hover), !!it.hc);
     if (it.still != null) m._stillOverride = it.still;
     t.append(m);
-    if ((it.card || it.hover) && m.tagName === "VIDEO" && HOVER_OK) {
+    if ((it.card || it.hover) && !it.noplay && m.tagName === "VIDEO" && HOVER_OK) {
       t.addEventListener("mouseenter", () => m.play().catch(() => {}));
       t.addEventListener("mouseleave", () => { m.pause(); m.currentTime = m._still || 0; });
     }
@@ -473,7 +509,9 @@ function projectPage(p, first) {
 }
 
 /* scrolling past the bottom of a project continues straight into the next one */
-let projObs = null, projScroll = null, slideOff = null, syncPanel = null;
+let projObs = null, projScroll = null, slideOff = null, syncPanel = null, homeOff = null;
+const MQ_M = matchMedia("(max-width:900px) and (orientation:portrait)");
+const OLDHOME = /[?&]old\b/.test(location.search + location.hash);
 /* home page: every project is a full-screen slide; wheel / swipe / keys glide to the next one with ease-in-out */
 function slideshow(secs, onGo) {
   let i = 0, anim = false, locked = false, acc = 0, accT = 0, last = 0, ty = null;
@@ -555,12 +593,66 @@ function fillMenu(ul, active) {
   SITE.menu.forEach(([r, l]) => { const li = document.createElement("li"), a = Object.assign(document.createElement("a"), { href: r === "projects" ? "#/" : "#/" + r, textContent: l }); a.dataset.route = r; if (r === active) a.className = "on"; li.append(a); ul.append(li); });
   const cl = document.createElement("li"), ca = Object.assign(document.createElement("a"), { href: "#", textContent: "Contact" }); ca.dataset.contact = ""; cl.append(ca); ul.append(cl);
 }
+function homeNew() {
+  const items = PROJECTS.filter(p => p.src), mob = MQ_M.matches;
+  const w = Object.assign(document.createElement("div"), { className: "hm" + (mob ? " mob" : "") });
+  const sp = (c, t) => Object.assign(document.createElement("span"), { className: c, textContent: t });
+  const h = Object.assign(document.createElement("h1"), { className: "hmn" });
+  h.append(sp("n1", "Raphael Mantion"), " ", Object.assign(sp("g", ""), {}));
+  h.lastChild.append(sp("t1", "Computer graphics"), sp("pls", " + "), sp("t2", "Art direction"));
+  const m = Object.assign(document.createElement("div"), { className: "hmm" });
+  const ul = document.createElement("ul"); fillMenu(ul, "projects"); m.append(ul);
+  if (mob) {
+    const x = Object.assign(document.createElement("button"), { className: "hmx", type: "button", ariaLabel: "Menu" }); x.append(document.createElement("i"), document.createElement("i"));
+    const list = Object.assign(document.createElement("div"), { className: "hml" });
+    items.forEach(p => list.append(tile({ src: p.src, hover: true, noplay: true, still: p.still }, "#/project/" + p.id)));
+    const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
+    x.onclick = () => setOpen(!w.classList.contains("open"));
+    m.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
+    const onMQ = () => render(); MQ_M.addEventListener("change", onMQ);
+    homeOff = () => { MQ_M.removeEventListener("change", onMQ); homeOff = null; };
+    w.append(h, x, m, list); return w;
+  }
+  const onMQd = () => render(); MQ_M.addEventListener("change", onMQd);
+  const row = Object.assign(document.createElement("div"), { className: "hmr" }), strip = Object.assign(document.createElement("div"), { className: "hmt" });
+  row.append(strip); w.append(h, m, row);
+  // the row repeats itself so it never ends; no hover animation (pictures stay still)
+  const addSet = () => items.forEach(p => { const t = tile({ src: p.src, hover: true, noplay: true, still: p.still }, "#/project/" + p.id), o = Object.assign(document.createElement("div"), { className: "hmo" }); [p.title || p.id, p.meta].filter(Boolean).forEach(x => o.append(Object.assign(document.createElement("span"), { textContent: x }))); t.append(o); strip.append(t); });
+  let setW = 1, pos = 0, target = 0, raf = 0;
+  const paint = () => { strip.style.transform = "translate3d(" + (-(((pos % setW) + setW) % setW)) + "px,0,0)"; };
+  const build = () => {
+    strip.replaceChildren(); addSet(); requestAnimationFrame(() => {
+      const f = strip.children[0], r = f && f.getBoundingClientRect(); if (!r || !r.width) return;
+      const cs = getComputedStyle(f); setW = (r.width + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight)) * items.length; const extra = Math.ceil(innerWidth / setW) + 1; for (let k = 0; k < extra; k++) addSet(); paint();
+    });
+  };
+  const tick = () => { const d = target - pos; if (Math.abs(d) < .3) { pos = target; raf = 0; paint(); return; } pos += d * .14; paint(); raf = requestAnimationFrame(tick); };
+  const push = d => { target += d; if (!raf) raf = requestAnimationFrame(tick); };
+  const onWheel = e => {
+    e.preventDefault();
+    let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (e.deltaMode === 1) d *= 33; else if (e.deltaMode === 2) d *= innerHeight;
+    if (Math.abs(d) >= 50 && Number.isInteger(d)) { push(d); return; }   // notched mouse wheel: ease between steps
+    cancelAnimationFrame(raf); raf = 0; pos += d; target = pos; paint();   // trackpad: follow the fingers exactly, the system already adds momentum
+  };
+  let tx = null;
+  const onTS = e => { tx = e.touches[0].clientX; }, onTM = e => { if (tx == null) return; const x = e.touches[0].clientX; push((tx - x) * 1.2); tx = x; };
+  const onTE = () => { tx = null; };
+  const onKey = e => { if (e.key === "ArrowRight" || e.key === "ArrowDown") push(setW / items.length); else if (e.key === "ArrowLeft" || e.key === "ArrowUp") push(-setW / items.length); };
+  let rs; const onRS = () => { clearTimeout(rs); rs = setTimeout(build, 200); };
+  w.addEventListener("wheel", onWheel, { passive: false }); w.addEventListener("touchstart", onTS, { passive: true }); w.addEventListener("touchmove", onTM, { passive: true }); w.addEventListener("touchend", onTE, { passive: true });
+  addEventListener("keydown", onKey); addEventListener("resize", onRS);
+  homeOff = () => { MQ_M.removeEventListener("change", onMQd); cancelAnimationFrame(raf); removeEventListener("keydown", onKey); removeEventListener("resize", onRS); homeOff = null; };
+  build();
+  return w;
+}
 function render() {
+  if (homeOff) homeOff();
   if (slideOff) slideOff();
   if (projObs) { projObs.disconnect(); projObs = null; }
   if (projScroll) { removeEventListener("scroll", projScroll); projScroll = null; }
   const [p0, id] = cur.split("/"), page = p0 || "projects";
-  document.body.dataset.page = page; root.classList.toggle("noscroll", page === "projects");
+  document.body.dataset.page = page; root.classList.toggle("noscroll", page === "projects" && !(MQ_M.matches && !OLDHOME));
   document.querySelectorAll("nav a[data-route], .phero a[data-route]").forEach(a => a.classList.toggle("on", a.dataset.route === (page === "project" ? "projects" : page || "")));
   if (syncPanel) syncPanel();
   scrollTo(0, 0);
@@ -569,7 +661,8 @@ function render() {
   const hint = what => !(TWEAK || location.protocol === "file:") ? null : empty(window.MEDIA
     ? what
     : "media-manifest.js not found next to index.html. " + (WIN ? "Double-click update-media.bat in the same folder, then reload." : "In Terminal run: cd ~/Downloads/website && bash update-media.sh"));
-  if (page === "projects") {
+  if (page === "projects" && !OLDHOME) { app.replaceChildren(homeNew()); }
+  else if (page === "projects") {
     const w = Object.assign(document.createElement("div"), { className: "pp" });
     const hero = Object.assign(document.createElement("div"), { className: "phero" });
     const t = Object.assign(document.createElement("h1"), { textContent: SITE.heroName });
@@ -589,9 +682,10 @@ function render() {
     if (p) { const pg = projectPage(p, true); pg.dataset.id = p.id; app.replaceChildren(pg); chain(p); }
     else app.replaceChildren(wrap());
   } else if (page === "rnd") {
-    const n = studyCols(), w = Object.assign(document.createElement("div"), { className: "sp" });
-    const hero = Object.assign(document.createElement("div"), { className: "phero shero" }), ul = document.createElement("ul");
+    const nw = !MQ_M.matches, n = studyCols(), w = Object.assign(document.createElement("div"), { className: "sp" + (nw ? " nw" : "") });
+    const hero = Object.assign(document.createElement("div"), { className: nw ? "hmm" : "phero shero" }), ul = document.createElement("ul");
     fillMenu(ul, "rnd"); hero.append(ul);
+    const onMQs = () => render(); MQ_M.addEventListener("change", onMQs); homeOff = () => { MQ_M.removeEventListener("change", onMQs); homeOff = null; };
     const g = Object.assign(document.createElement("div"), { className: "sg" }); g.style.setProperty("--cc", n);
     RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = n >= 2 && r > 1.2 ? "span 2" : "span 1"; }); g.append(t); });
     w.append(hero, g);
