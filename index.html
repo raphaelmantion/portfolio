@@ -1053,21 +1053,28 @@ lb.addEventListener("wheel", e => e.preventDefault(), { passive: false });
 addEventListener("keydown", e => { if (e.key === "Escape") closeLB(); });
 function openLB(src) { const m = media(src); m.className = "lbm"; lb.replaceChildren(m); lb.classList.add("open"); }
 
-/* mobile menu plus: scrolls away with the page going down, comes straight back as soon as you scroll up a little */
+/* mobile menu plus: it simply stays where the page was when you started scrolling down (so the browser itself scrolls it away, no lag), and slides back in, fixed in the corner, as soon as you scroll up a little */
 {
-  let lastY = scrollY, hy = 0, raf = 0;
-  const apply = () => {
-    raf = 0; const x = document.querySelector(".hmx"); if (!x) return;
-    const open = x.closest(".hm") && x.closest(".hm").classList.contains("open");
-    x.style.transform = open || hy === 0 ? "" : "translateY(" + hy + "px)";
+  let lastY = scrollY, mode = "fixed", upRun = 0;
+  const btn = () => document.querySelector(".hmx");
+  const toFixed = (x, anim) => {
+    mode = "fixed"; x.style.position = ""; x.style.top = "";
+    if (anim) { x.style.transition = "none"; x.style.transform = "translateY(-100%)"; x.getBoundingClientRect(); x.style.transition = "transform .3s cubic-bezier(.2,.7,.2,1)"; x.style.transform = ""; } else { x.style.transition = ""; x.style.transform = ""; }
+  };
+  const toPage = x => {
+    mode = "page"; x.style.transition = ""; x.style.transform = "";
+    const op = x.offsetParent, base = op ? op.getBoundingClientRect().top + scrollY : 0;
+    x.style.position = "absolute"; x.style.top = Math.max(0, scrollY - base) + "px";
   };
   addEventListener("scroll", () => {
-    const y = Math.max(0, scrollY), dy = y - lastY; lastY = y;
-    const H = Math.ceil(innerWidth * .042 + 34);   // the height of the button, plus a margin, so it is fully gone
-    hy = y <= 0 ? 0 : Math.max(-H, Math.min(0, hy - dy));
-    if (!raf) raf = requestAnimationFrame(apply);
+    const x = btn(); if (!x) return;
+    const max = Math.max(0, document.documentElement.scrollHeight - innerHeight), y = Math.max(0, Math.min(max, scrollY)), dy = y - lastY; lastY = y;   // clamped: the elastic bounce past either end of the page must not count
+    const open = x.closest(".hm") && x.closest(".hm").classList.contains("open");
+    if (y <= 0 || open) { if (mode !== "fixed") toFixed(x, false); upRun = 0; return; }
+    if (dy > 0) { upRun = 0; if (mode === "fixed") toPage(x); }
+    else if (dy < 0) { upRun += -dy; if (mode === "page" && upRun > 12) { upRun = 0; toFixed(x, true); } }
   }, { passive: true });
-  document.addEventListener("click", e => { if (e.target.closest(".hmx")) { hy = 0; setTimeout(apply, 0); } }, true);
+  document.addEventListener("click", e => { const x = e.target.closest(".hmx"); if (x && mode !== "fixed") toFixed(x, false); }, true);
 }
 /* contact overlay */
 const ov = document.getElementById("contact");
