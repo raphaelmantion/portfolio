@@ -65,12 +65,15 @@ body[data-page="rnd"] .wrap{--W:calc((100vw - var(--zone,0px)) * var(--rndW) / 1
 #cur svg{display:block;width:100%;height:100%;transition:transform .2s ease;stroke:#fff;stroke-width:1.2;fill:none;overflow:visible}
 #cur .a,#cur .b{transition:transform .2s ease;transform-origin:15px 15px}
 #cur[data-s=minus] .b{transform:scaleY(0)}
-#cur .arr{opacity:0;transition:opacity .15s ease}
+#cur .arr,#cur .al,#cur .ar{opacity:0;transition:opacity .15s ease}
+#cur[data-s=left] .al,#cur[data-s=right] .ar{opacity:1}
+#cur[data-s=left] .a,#cur[data-s=left] .b,#cur[data-s=right] .a,#cur[data-s=right] .b{opacity:0}
+html.pgmode .proj.nw:not(.mob) .pjg{overflow-x:hidden}
 #cur[data-s=arrows] .arr{opacity:1}
 #cur[data-s=arrows] .a,#cur[data-s=arrows] .b{opacity:0}
 #cur[data-s=x]{transform-box:fill-box}
 #cur[data-s=x] svg{transform:rotate(45deg)}
-@media(hover:hover){html.hascur #lb,html.hascur #lb *,html.hascur .proj.nw:not(.mob) .pjg .tile,html.hascur .sg .tile,html.hascur .rg .tile{cursor:none !important}}
+@media(hover:hover){html.cursoff,html.cursoff *{cursor:none !important}html.hascur #lb,html.hascur #lb *,html.hascur .proj.nw:not(.mob) .pjg .tile,html.hascur .sg .tile,html.hascur .rg .tile{cursor:none !important}}
 body[data-page="project"] nav{display:none}
 .proj{width:min(calc(var(--pjW) * 1vw),100% - 24px);margin:0 auto 100px;text-align:center;--k:1vw}
 .pjm,.pjt{font-family:"HNB","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase}
@@ -109,6 +112,8 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .hm{--u:min(1vw,1.7778vh);position:relative;height:100vh;height:100dvh;overflow:hidden;font-family:Rinter,Inter,system-ui,sans-serif;font-weight:400}
 .hm .hmn{position:absolute;left:calc(var(--u) * .48);top:calc(var(--u) * .76);margin:0;white-space:nowrap;font:400 calc(var(--u) * 2.25)/1 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:#000}
 .hm .hmn .g{color:var(--hd2)}
+html:has(.proj.nw:not(.mob)),html:has(.proj.nw:not(.mob)) body{overscroll-behavior:none}   /* no rubber-band bounce of the whole page on a trackpad */
+.hmnext{position:fixed;right:calc(var(--u) * .96);top:calc(var(--nt,85vh) + var(--u) * 1.1);display:flex;align-items:flex-start;z-index:5;white-space:nowrap;font:400 calc(var(--u) * 2.25)/1 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:#000;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em;opacity:0;pointer-events:none;transition:color .3s ease,opacity .35s ease}.hmnext.show{opacity:1;pointer-events:auto}.hmnext:hover{color:var(--hd2)}
 :is(.hm,.sp.nw) .hmm{position:absolute;right:calc(var(--u) * 1.07);top:calc(var(--u) * 1.17);z-index:3;font-size:max(calc(var(--u) * .735),12px);line-height:1.2}
 :is(.hm,.sp.nw) .hmm ul{list-style:none;padding:0;display:flex;gap:calc(var(--u) * 1)}
 :is(.hm,.sp.nw) .hmm a{color:var(--dim);cursor:pointer;transition:color .3s ease;text-transform:uppercase}
@@ -162,7 +167,7 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .proj.nw:not(.mob) .pjg::-webkit-scrollbar{display:none}
 .proj.nw:not(.mob) .pjg .tile{flex:none;width:auto;height:var(--ph)}
 .proj.nw:not(.mob) .pjg .tile.wide{grid-column:auto;aspect-ratio:var(--r) !important}
-.proj.nw.lastp{min-height:100vh;min-height:100dvh}
+.proj.nw.mob.lastp{min-height:100vh;min-height:100dvh}
 .proj.nw.mob .pjg{grid-template-columns:minmax(0,1fr);padding:50.76vw 4.03vw 0}
 .proj.nw.mob .pjg .tile.wide{grid-column:auto;aspect-ratio:var(--r) !important}
 .proj.nw.mob .pcr{padding:3.2vw 4.03vw 1.1vw;font-size:3.4vw;line-height:1.5}
@@ -557,10 +562,96 @@ function projectPageNew(p, first) {
     if (mob || !g.clientWidth) return;
     const u = Math.min(innerWidth / 100, innerHeight * 1.7778 / 100);
     g.style.setProperty("--ph", Math.round(Math.min(g.clientWidth / 2.4, innerHeight - u * 9)) + "px");
+    if (g.firstElementChild) w.style.setProperty("--nt", Math.round(g.firstElementChild.getBoundingClientRect().bottom + scrollY) + "px");   // where the space under the row starts: "next project" is centred in it
   };
   if (!mob) addEventListener("resize", () => { if (document.contains(g)) fixOdd(); });
   setTimeout(fixOdd, 0);
-  if (!mob) {   // desktop: one row of pictures. drag it with the mouse, swipe sideways on a trackpad, or use the arrow keys; the vertical wheel keeps scrolling the page
+  if (!mob) {   // desktop: one row of pictures
+    const nx = PROJECTS[PROJECTS.indexOf(p) + 1], pv = PROJECTS[PROJECTS.indexOf(p) - 1];   // no loop at either end
+    if (first && nx) {   // "next project": appears once the last picture is at least a quarter in view, bottom right
+      const link = Object.assign(document.createElement("a"), { className: "hmnext", href: "#/project/" + encodeURIComponent(nx.id), textContent: "Next project \u2192" });
+      link.addEventListener("click", e => { e.preventDefault(); slideTo(nx, 1); });
+      w.append(link);
+      const upd = () => {
+        if (!document.contains(g)) { clearInterval(iv); return; }
+        const t = g.lastElementChild; if (!t) return;
+        const r = t.getBoundingClientRect(), gr = g.getBoundingClientRect(), vis = Math.min(r.right, gr.right) - Math.max(r.left, gr.left);
+        link.classList.toggle("show", r.width > 0 && vis >= r.width * .25 && !sliding && !w.dataset.dead);
+      };
+      g.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+      const iv = setInterval(upd, 250); upd();   // the interval also catches pictures whose size is only known once they have loaded
+    }
+    const releasePull = () => { const c = pullCtx; pullCtx = null; if (c) { wheelHold = true; playSlide(c, 0, 420, "cubic-bezier(.2,.7,.2,1)"); } };
+    // one wheel tick at the edge of the row. it behaves like pulling past the top of a page: the neighbouring project follows your fingers with growing resistance and springs back when you let go.
+    // pulled far enough by an active push (not by the leftover momentum of a flick) it comes the rest of the way. returns false when there is nothing to pull in
+    const pullTick = (e, atEnd, atStart, abs, dir, fresh) => {
+      if (!PULLMODE) return false;   // switched off for now: the row just stops at its ends (add ?pull to the address to try the pull-in again)
+      if (fresh) wheelPeak = 0; wheelPeak = Math.max(wheelPeak, abs);
+      const tail = !fresh && abs < wheelPeak * .6;   // past the peak of the gesture = the winding-down part of a flick
+      if (!pullCtx) { const n = atEnd ? nx : atStart ? pv : null; if (!n) return false; pullCtx = openSlide(n, atEnd ? 1 : -1); if (!pullCtx) return false; pullCtx.pull = 0; pullCtx.t0 = performance.now(); }
+      e.preventDefault(); const c = pullCtx, L = c.W * .4;
+      c.pull += (dir === c.dir ? 1 : -1) * Math.min(abs, 100);
+      clearTimeout(pullTimer);
+      if (c.pull <= 0) { releasePull(); return true; }
+      let off = L * (1 - Math.exp(-c.pull / L));   // rubber band: the further it is pulled, the less each tick moves it
+      if (!tail && off >= c.W * .22 && performance.now() - c.t0 > 450) {   // stretched far enough, and held for a moment (so the first burst of a flick does not count)
+         pullCtx = null; wheelHold = true; c.off = off; playSlide(c, c.W, 460, "cubic-bezier(.3,.7,.3,1)"); return true; }
+      if (tail) off = Math.min(off, c.W * .2);   // momentum alone can stretch it, but never tear it loose
+      setOff(c, off);
+      pullTimer = setTimeout(releasePull, 130);   // fingers off: it springs back
+      return true;
+    };
+    if (!WHEELMODE) {   // paging: the left half of the screen goes back, the right half goes on, three portrait pictures at a time; a picture cut by the new edge is brought to the left edge instead
+      let raf = 0;
+      const maxL = () => g.scrollWidth - g.clientWidth, clamp = x => Math.max(0, Math.min(maxL(), x));
+      const animTo = x => {
+        const from = g.scrollLeft, to = clamp(x), t0 = performance.now(), dur = 560; cancelAnimationFrame(raf);
+        const step = t => { const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; g.scrollLeft = from + (to - from) * e; if (k < 1) raf = requestAnimationFrame(step); else { raf = 0; curUpdate(); } };
+        raf = requestAnimationFrame(step);
+      };
+      const targetFor = dir => {
+        let x = clamp(g.scrollLeft + dir * g.clientWidth); const gl = g.getBoundingClientRect().left - g.scrollLeft;
+        for (const t of g.children) { const r = t.getBoundingClientRect(), l = r.left - gl; if (l + 2 < x && x < l + r.width - 2) { x = l; break; } }
+        return clamp(x);
+      };
+      const nav = {
+        can: dir => !sliding && !pullCtx && !(w.dataset.dead || w.dataset.pending) && (dir > 0 ? (g.scrollLeft < maxL() - 1 || !!nx) : (g.scrollLeft > 1 || !!pv)),
+        go: dir => {
+          if (!nav.can(dir)) return;
+          if (dir > 0) { if (g.scrollLeft >= maxL() - 1) slideTo(nx, 1); else animTo(targetFor(1)); }
+          else { if (g.scrollLeft <= 1) slideTo(pv, -1); else animTo(targetFor(-1)); }
+        }
+      };
+      w.pageNav = nav;
+      const onWheelPull = e => {   // the wheel does not move the row, but at its last (or first) image it pulls the next (or previous) project in against some resistance
+        if (!document.contains(g)) { removeEventListener("wheel", onWheelPull); return; }
+        if ((w.dataset.dead || w.dataset.pending)) return;
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.ctrlKey || lb.classList.contains("open") || ov.classList.contains("open")) return;
+        const now = performance.now(), gap = now - wheelPrev; wheelPrev = now;
+        const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY, abs = Math.abs(d), dir = Math.sign(d);
+        const fresh = gap > 300 || dir !== wheelDir || (wheelDecay >= 4 && abs >= 25 && abs > wheelAbs * 1.5 + 3);
+        wheelDecay = abs < wheelAbs ? wheelDecay + 1 : Math.max(0, wheelDecay - 2);   // a run of shrinking ticks = a tail; a steady (or noisy) push does not build up
+        if (fresh) wheelDecay = 0;
+        wheelAbs = abs; wheelDir = dir;
+        if (sliding) { e.preventDefault(); return; }
+        if (wheelHold) { if (fresh) wheelHold = false; else { e.preventDefault(); return; } }
+        const atEnd = d > 0 && g.scrollLeft >= maxL() - 1, atStart = d < 0 && g.scrollLeft <= 1;
+        if (pullCtx || atEnd || atStart) pullTick(e, atEnd, atStart, abs, dir, fresh);
+      };
+      addEventListener("wheel", onWheelPull, { passive: false });
+      w.addEventListener("click", e => {
+        if (e.button || sliding || (w.dataset.dead || w.dataset.pending) || lb.classList.contains("open") || ov.classList.contains("open") || e.target.closest("a,button,[data-route],[data-contact]")) return;
+        const dir = e.clientX < innerWidth / 2 ? -1 : 1; if (!nav.can(dir)) return;
+        e.stopImmediatePropagation(); e.preventDefault(); nav.go(dir);
+      }, true);
+      const onKeyPg = e => {
+        if (!document.contains(g)) { removeEventListener("keydown", onKeyPg); return; }
+        if ((w.dataset.dead || w.dataset.pending) || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || lb.classList.contains("open") || ov.classList.contains("open")) return;
+        e.preventDefault(); nav.go(e.key === "ArrowRight" ? 1 : -1);
+      };
+      addEventListener("keydown", onKeyPg);
+    }
+    if (WHEELMODE) {   // the old way: drag it with the mouse, swipe sideways on a trackpad, arrow keys, vertical wheel
     let down = false, acc = 0, moved = false, lockAt = null;
     const endDrag = () => { down = false; if (document.pointerLockElement === g) document.exitPointerLock(); };   // the browser puts the real mouse back where the lock began, so the drawn cursor goes there too
     const restore = () => { if (lockAt) { curPos = lockAt; lockAt = null; curUpdate(); } };
@@ -588,6 +679,29 @@ function projectPageNew(p, first) {
       e.preventDefault(); g.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * (g.firstElementChild ? g.firstElementChild.getBoundingClientRect().width : 400), behavior: "smooth" });
     };
     addEventListener("keydown", onKeyRow);
+    const onWheelRow = e => {   // the vertical wheel anywhere on the page scrolls the row sideways; at either end it lets the page scroll again
+      if (!document.contains(g)) { removeEventListener("wheel", onWheelRow); return; }
+      if ((w.dataset.dead || w.dataset.pending)) return;
+      dbg.mine++;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.ctrlKey || lb.classList.contains("open") || ov.classList.contains("open")) return;
+      const now = performance.now(), gap = now - wheelPrev; wheelPrev = now;
+      const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY, abs = Math.abs(d), dir = Math.sign(d);
+      // a trackpad's momentum tail keeps sending ever smaller ticks for a second or more. A real new scroll shows as a clear jump back up after that decay (or a pause, or a change of direction)
+      const fresh = gap > 300 || dir !== wheelDir || (wheelDecay >= 4 && abs >= 25 && abs > wheelAbs * 1.5 + 3);   // a rise only counts after a clear run of decaying ticks and when it is a real push, so a stray bump in the tail never does
+      wheelDecay = abs < wheelAbs ? wheelDecay + 1 : Math.max(0, wheelDecay - 2);   // a run of shrinking ticks = a tail; a steady (or noisy) push does not build up
+      if (fresh) wheelDecay = 0;
+      wheelAbs = abs; wheelDir = dir;
+      if (DBG) { dbg.log.push(Math.round(d) + " / " + Math.round(gap) + " / " + wheelDecay + " / " + fresh + " / " + (sliding ? "sliding" : wheelHold ? "hold" : g.scrollLeft >= g.scrollWidth - g.clientWidth - 1 ? "AT END" : g.scrollLeft <= 0 ? "AT START" : "scroll")); if (dbg.log.length > 200) dbg.log.shift(); }
+      if (sliding) { e.preventDefault(); return; }
+      if (wheelHold) { if (fresh) wheelHold = false; else { e.preventDefault(); return; } }
+      const max = g.scrollWidth - g.clientWidth;
+      dbg.last = "dy=" + Math.round(d) + " gap=" + Math.round(gap) + " left=" + Math.round(g.scrollLeft) + "/" + Math.round(max) + " fresh=" + fresh;
+      const atEnd = d > 0 && g.scrollLeft >= max - 1, atStart = d < 0 && g.scrollLeft <= 0;
+      if (pullCtx || atEnd || atStart) { if (!pullTick(e, atEnd, atStart, abs, dir, fresh)) e.preventDefault(); return; }   // at the first / last image the row stops, and more scrolling drags the neighbouring project in against some resistance
+      w.dataset.touched = "1"; e.preventDefault(); g.scrollLeft += d;
+    };
+    addEventListener("wheel", onWheelRow, { passive: false });
+    }
   }
   w.append(g);
   if (p.credits && p.credits.length) {
@@ -682,6 +796,47 @@ function slideshow(secs, onGo) {
     removeEventListener("resize", onResize); slideOff = null;
   };
 }
+let sliding = false, wheelPrev = 0, wheelHold = false, wheelAbs = 0, wheelDir = 0, wheelDecay = 0, wheelPeak = 0;
+const PULLMODE = /[?&#]pull/.test(location.href);
+const WHEELMODE = !/[?&#]arrows/.test(location.href);   // default: wheel / drag / swipe scroll the row. add ?arrows to get the version where you click the left / right half of the screen to page through it
+if (!WHEELMODE) document.documentElement.classList.add("pgmode");
+const DBG = /dbg/.test(location.href), dbgEl = DBG ? Object.assign(document.createElement("pre"), { style: "position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:6px 8px;background:rgba(255,255,255,.9);color:#000;font:11px/1.4 monospace;pointer-events:none" }) : null;
+const dbg = {raw: 0, mine: 0, last: "", t: 0, log: []};
+const dbgShow = () => { if (dbgEl) dbgEl.textContent = "last events (dy / ms since previous / decayRun / fresh / action):\n" + dbg.log.slice(-22).join("\n") + "\n\nraw wheel events reaching window: " + dbg.raw + "\nreaching row handler:        " + dbg.mine + "\nsliding=" + sliding + " hold=" + wheelHold + "\nlast: " + dbg.last; };
+if (DBG) { document.body.append(dbgEl); addEventListener("wheel", e => { dbg.raw++; dbg.t = performance.now(); dbg.lastTarget = (e.target.tagName || "") + "." + (e.target.className || ""); dbgShow(); }, { capture: true, passive: true }); setInterval(dbgShow, 200); }   // wheelHold: swallow the trackpad's leftover momentum until the fingers have really stopped
+let pullCtx = null, pullTimer = 0;
+function openSlide(n, dir) {   // sets the neighbouring project up beside the current one, off screen, ready to be pulled in
+  const old = app.querySelector(".proj:not([data-dead])"); if (!old) return null;
+  app.querySelectorAll(".proj[data-dead]").forEach(el => el.remove());   // a page left over from a slide a moment ago must never take part in this one
+  const pg = projectPage(n, true); pg.dataset.id = n.id; pg.dataset.pending = "1";   // not live (its own wheel / click handlers stay quiet) until it has landed
+  const pin = el => Object.assign(el.style, { position: "fixed", top: "0", left: "0", width: "100%" });
+  app.style.height = app.offsetHeight + "px";   // taking both pages out of the flow must not change the page height (a scrollbar popping in and out shifts everything sideways)
+  pin(old); pin(pg); app.append(pg);
+  const c = { n, dir, old, pg, W: innerWidth, off: 0 };
+  if (dir < 0) { const row = pg.querySelector(".pjg"), toEnd = () => { if (!pg.dataset.touched) row.scrollLeft = row.scrollWidth; }; toEnd(); setTimeout(toEnd, 300); setTimeout(toEnd, 800); }   // going back: arrive at the last image, unless you have already started scrolling
+  setOff(c, 0); return c;
+}
+const slideX = (c, off) => [-c.dir * off, c.dir * (c.W - off)];
+function setOff(c, off) { c.off = off; const [a, b] = slideX(c, off); c.old.style.transform = "translateX(" + a + "px)"; c.pg.style.transform = "translateX(" + b + "px)"; }
+function playSlide(c, to, dur, easing) {   // glide from where the pages are now to `to` (c.W = the new project is in place, 0 = back where we were)
+  sliding = true; const o = { duration: dur, easing: easing || "cubic-bezier(.65,0,.35,1)", fill: "forwards" }, [a0, b0] = slideX(c, c.off), [a1, b1] = slideX(c, to);
+  const f = (x0, x1) => [{ transform: "translateX(" + x0 + "px)" }, { transform: "translateX(" + x1 + "px)" }];
+  const an1 = c.old.animate(f(a0, a1), o), an2 = c.pg.animate(f(b0, b1), o);
+  an2.onfinish = () => {
+    c.old.style.transform = c.pg.style.transform = ""; app.style.height = "";
+    if (!document.contains(c.pg)) { sliding = false; return; }   // the route was changed while sliding (back button, menu): render() has already replaced everything
+    ["position", "top", "left", "width"].forEach(k => { c.old.style[k] = ""; c.pg.style[k] = ""; }); an1.cancel(); an2.cancel();
+    if (to < c.W) { c.pg.remove(); sliding = false; curUpdate(); return; }   // let go before the end: it springs back, nothing changes
+    delete c.pg.dataset.pending; c.old.dataset.dead = "1"; c.old.style.display = "none"; c.old.querySelectorAll("video").forEach(v => { try { v.pause(); } catch (e) {} });   // keep it in the page for a few seconds: a trackpad scroll that began over it is still aimed at it, and if it vanished the wheel would stop reaching us until the mouse moves
+    setTimeout(() => c.old.remove(), 4000);
+    cur = "project/" + c.n.id; document.body.dataset.page = "project";
+    try { history.pushState(null, "", "#/project/" + encodeURIComponent(c.n.id)); } catch (e) {}
+    scrollTo(0, 0); sliding = false; curUpdate();
+  };
+}
+function slideTo(n, dir) {   // desktop: the next (dir 1) or previous (dir -1) project slides in beside the current one, so it feels like one long strip
+  if (sliding || pullCtx) return; const c = openSlide(n, dir); if (!c) return; wheelHold = true; playSlide(c, c.W, 640);
+}
 function chain(first) {
   let last = first, lastEl = app.querySelector(".proj");
   const sentinel = document.createElement("div"); sentinel.style.height = "1px"; app.append(sentinel);
@@ -722,7 +877,7 @@ function homeNew() {
   const w = Object.assign(document.createElement("div"), { className: "hm" + (mob ? " mob" : "") });
   const sp = (c, t) => Object.assign(document.createElement("span"), { className: c, textContent: t });
   const h = Object.assign(document.createElement("h1"), { className: "hmn" });
-  h.append(sp("n1", "Raphael Mantion"), " ", Object.assign(sp("g", ""), {}));
+  h.append(sp("n1", "Rapha\u00ebl Mantion"), " ", Object.assign(sp("g", ""), {}));
   h.lastChild.append(sp("t1", "Computer graphics"), sp("pls", " + "), sp("t2", "Art direction"));
   const m = Object.assign(document.createElement("div"), { className: "hmm" });
   const ul = document.createElement("ul"); fillMenu(ul, "projects"); m.append(ul);
@@ -781,6 +936,7 @@ function homeNew() {
   return w;
 }
 function render() {
+  pullCtx = null; clearTimeout(pullTimer); sliding = false;
   if (homeOff) homeOff();
   if (slideOff) slideOff();
   if (projObs) { projObs.disconnect(); projObs = null; }
@@ -813,7 +969,8 @@ function render() {
     app.replaceChildren(w);
   } else if (page === "project") {
     const p = PROJECTS.find(x => x.id === id);
-    if (p) { const pg = projectPage(p, true); pg.dataset.id = p.id; app.replaceChildren(pg); chain(p); }
+    if (p) { const pg = projectPage(p, true); pg.dataset.id = p.id; app.replaceChildren(pg); if (MQ_M.matches) chain(p); }   // phones keep the seamless scroll into the next project; on desktop each project is its own page
+
     else app.replaceChildren(wrap());
   } else if (page === "rnd") {
     if (MQ_M.matches) {
@@ -872,17 +1029,18 @@ lb.addEventListener("click", e => {
 });
 lb.addEventListener("mousemove", e => { if (lb.classList.contains("zoom")) lbOrigin(e); });
 /* custom cursor: a thin + over pictures that open, a - when zoomed in, a x on the empty space that closes */
-const curEl = Object.assign(document.createElement("div"), { id: "cur", innerHTML: '<svg viewBox="0 0 30 30"><path class="a" d="M5 15H25"/><path class="b" d="M15 5V25"/><path class="arr" d="M3 15H27M8 10L3 15L8 20M22 10L27 15L22 20"/></svg>' });
+const curEl = Object.assign(document.createElement("div"), { id: "cur", innerHTML: '<svg viewBox="0 0 30 30"><path class="a" d="M5 15H25"/><path class="b" d="M15 5V25"/><path class="arr" d="M3 15H27M8 10L3 15L8 20M22 10L27 15L22 20"/><path class="al" d="M27 15H3M9 9L3 15L9 21"/><path class="ar" d="M3 15H27M21 9L27 15L21 21"/></svg>' });
 document.body.append(curEl);
 let curPos = null;
 const curUpdate = () => {
   if (!curPos) return;
   curEl.style.transform = "translate(" + curPos.clientX + "px," + curPos.clientY + "px)";
-  const t = document.elementFromPoint(curPos.clientX, curPos.clientY); let st = null;
+  const t = document.elementFromPoint(curPos.clientX, curPos.clientY); let st = null, pw;
   if (lb.classList.contains("open")) { const m = lb.querySelector(".lbm"); st = m && t === m && inPic(m, curPos) ? (lb.classList.contains("zoom") ? "minus" : "plus") : "x"; }
-  else if (document.pointerLockElement || (t && t.closest(".proj.nw:not(.mob) .pjg .tile"))) st = "arrows";
+  else if (!WHEELMODE && t && (pw = t.closest(".proj.nw:not(.mob)")) && pw.pageNav && !t.closest("a,button,[data-route],[data-contact]")) { const dir = curPos.clientX < innerWidth / 2 ? -1 : 1; st = pw.pageNav.can(dir) ? (dir < 0 ? "left" : "right") : null; }
+  else if (document.pointerLockElement || (t && t.closest(".proj.nw:not(.mob) .pjg .tile"))) st = "plus";
   else if (t && t.closest(".sg .tile, .rg .tile")) st = "plus";
-  if (st) curEl.dataset.s = st; curEl.classList.toggle("on", !!st);
+  if (st) curEl.dataset.s = st; curEl.classList.toggle("on", !!st); document.documentElement.classList.toggle("cursoff", st === "left" || st === "right");
 };
 if (matchMedia("(hover:hover)").matches) {
   addEventListener("mousemove", e => { document.documentElement.classList.add("hascur"); if (document.pointerLockElement) return; curPos = { clientX: e.clientX, clientY: e.clientY }; curUpdate(); }, { passive: true });
