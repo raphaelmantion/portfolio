@@ -855,7 +855,7 @@ function chain(first) {
     if (!es.some(e => e.isIntersecting)) return;
     const n = PROJECTS[PROJECTS.indexOf(last) + 1];
     if (!n) { projObs.disconnect(); sentinel.remove(); return; }
-    const pg = projectPage(n); pg.dataset.id = n.id; pg.style.marginTop = "var(--projGap)"; lastEl.style.marginBottom = "0";
+    const pg = projectPage(n); pg.dataset.id = n.id; pg.style.marginTop = "calc(var(--projGap) * .5)"; lastEl.style.marginBottom = "0";
     sentinel.before(pg); last = n; lastEl = pg;
     projObs.unobserve(sentinel); projObs.observe(sentinel);
   }, { rootMargin: "0px 0px 800px 0px" });
