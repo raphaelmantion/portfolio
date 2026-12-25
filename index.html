@@ -1053,6 +1053,22 @@ lb.addEventListener("wheel", e => e.preventDefault(), { passive: false });
 addEventListener("keydown", e => { if (e.key === "Escape") closeLB(); });
 function openLB(src) { const m = media(src); m.className = "lbm"; lb.replaceChildren(m); lb.classList.add("open"); }
 
+/* mobile menu plus: scrolls away with the page going down, comes straight back as soon as you scroll up a little */
+{
+  let lastY = scrollY, hy = 0, raf = 0;
+  const apply = () => {
+    raf = 0; const x = document.querySelector(".hmx"); if (!x) return;
+    const open = x.closest(".hm") && x.closest(".hm").classList.contains("open");
+    x.style.transform = open || hy === 0 ? "" : "translateY(" + hy + "px)";
+  };
+  addEventListener("scroll", () => {
+    const y = Math.max(0, scrollY), dy = y - lastY; lastY = y;
+    const H = Math.ceil(innerWidth * .042 + 34);   // the height of the button, plus a margin, so it is fully gone
+    hy = y <= 0 ? 0 : Math.max(-H, Math.min(0, hy - dy));
+    if (!raf) raf = requestAnimationFrame(apply);
+  }, { passive: true });
+  document.addEventListener("click", e => { if (e.target.closest(".hmx")) { hy = 0; setTimeout(apply, 0); } }, true);
+}
 /* contact overlay */
 const ov = document.getElementById("contact");
 CONTACT.forEach(c => {
