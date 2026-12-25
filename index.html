@@ -60,6 +60,8 @@ body[data-page="rnd"] .wrap{--W:calc((100vw - var(--zone,0px)) * var(--rndW) / 1
 #lb.open{display:flex}
 #lb .lbm{width:92vw;height:92vh;object-fit:contain;display:block;transition:transform .3s ease}
 #lb.zoom .lbm{transform:scale(2.6)}
+#lb .lbx{display:none}
+@media(max-width:900px) and (orientation:portrait){#lb .lbx{position:fixed;z-index:26;right:0;top:0;border:0;background:none;padding:4.2vw 4.04vw 0 14px;height:calc(4.2vw + 29px);display:flex;flex-direction:column;cursor:pointer}#lb .lbx i{display:block;width:4.9vw;height:1px;background:#000;margin:0;transform:rotate(45deg)}#lb .lbx i:last-child{margin-top:-1px;transform:rotate(-45deg)}}
 #cur{position:fixed;left:0;top:0;z-index:40;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;opacity:0;mix-blend-mode:difference;will-change:transform}
 #cur.on{opacity:1}
 #cur svg{display:block;width:100%;height:100%;transition:transform .2s ease;stroke:#fff;stroke-width:1.2;fill:none;overflow:visible}
@@ -556,7 +558,7 @@ function projectPageNew(p, first) {
     if (!f) { g.append(Object.assign(document.createElement("div"), { className: "tile empty" })); return; }
     const tl = Object.assign(document.createElement("div"), { className: "tile" });
     tl.append(media(f, r => { if (r > 1.2) { tl.classList.add("wide"); tl.style.setProperty("--r", r); } fixOdd(); }));
-    if (!mob) tl.addEventListener("click", () => openLB(f));
+    tl.addEventListener("click", () => openLB(f));
     g.append(tl);
   });
   // phone: two columns; if the portrait pictures are an odd number the first one spans both columns so the grid ends clean
@@ -1058,7 +1060,11 @@ if (matchMedia("(hover:hover)").matches) {
 }
 lb.addEventListener("wheel", e => e.preventDefault(), { passive: false });
 addEventListener("keydown", e => { if (e.key === "Escape") closeLB(); });
-function openLB(src) { const m = media(src); m.className = "lbm"; lb.replaceChildren(m); lb.classList.add("open"); }
+function openLB(src) {
+  const m = media(src); m.className = "lbm"; lb.replaceChildren(m);
+  const x = Object.assign(document.createElement("button"), { className: "lbx", type: "button", ariaLabel: "Close" }); x.append(document.createElement("i"), document.createElement("i")); lb.append(x);   // the cross only shows on phones
+  lb.classList.add("open");
+}
 
 /* mobile menu plus: it is part of the page (so it scrolls away at exactly the same speed as the title) and only goes fixed in the corner when you scroll up a little, or when the menu is open */
 {
