@@ -13,7 +13,6 @@ html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{displa
 *{box-sizing:border-box;margin:0}
 :root{--dim:rgb(var(--dimV),var(--dimV),var(--dimV));--u:min(1vw,1.7778vh)}
 html.noscroll,html.noscroll body{overflow:hidden}
-html:has(.hm.mob),html:has(.hm.mob) body{overscroll-behavior-y:none}   /* no stretching or pull-down at the top of a page on a phone */
 body{--navH:calc(var(--navTop) * 2 + var(--navSize));--topGap:calc(var(--navH) + 5vw);background:var(--bg);color:var(--fg);font:var(--fbw) 14px/1.45 var(--fb);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;font-kerning:normal;font-feature-settings:"kern" 1,"liga" 1}
 a{color:inherit;text-decoration:none}
 nav{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;justify-content:space-between;padding:var(--navTop) var(--navSide) 0;font:var(--fhw) var(--navSize)/1 var(--fh);letter-spacing:var(--trackText)}
