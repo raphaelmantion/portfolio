@@ -138,7 +138,7 @@ html:has(.proj.nw:not(.mob)),html:has(.proj.nw:not(.mob)) body{overscroll-behavi
 .hm.mob .hmn .n1,.hm.mob .hmn .t1,.hm.mob .hmn .t2{display:block}
 .hm.mob .hmn .pls{display:none}
 .hm.mob .hmn .n1{margin-left:-.26vw}.hm.mob .hmn .t2{margin-left:.26vw}
-.hm.mob .hmx{position:fixed;mix-blend-mode:difference;z-index:18;right:0;top:0;border:0;background:none;padding:4.2vw 4.04vw 0 14px;height:calc(4.2vw + 29px);display:flex;flex-direction:column;cursor:pointer}
+.hm.mob .hmx{position:absolute;mix-blend-mode:difference;z-index:18;right:0;top:0;border:0;background:none;padding:4.2vw 4.04vw 0 14px;height:calc(4.2vw + 29px);display:flex;flex-direction:column;cursor:pointer}
 .hm.mob .hmx i{display:block;width:4.9vw;height:1px;background:#fff;margin:0;transition:transform .25s ease}
 .hm.mob .hmx i:last-child{margin-top:-1px;transform:rotate(90deg)}
 .hm.mob.open .hmx i:last-child{transform:rotate(0)}
@@ -1061,16 +1061,17 @@ lb.addEventListener("wheel", e => e.preventDefault(), { passive: false });
 addEventListener("keydown", e => { if (e.key === "Escape") closeLB(); });
 function openLB(src) { const m = media(src); m.className = "lbm"; lb.replaceChildren(m); lb.classList.add("open"); }
 
-/* mobile menu plus: it simply stays where the page was when you started scrolling down (so the browser itself scrolls it away, no lag), and slides back in, fixed in the corner, as soon as you scroll up a little */
+/* mobile menu plus: it is part of the page (so it scrolls away at exactly the same speed as the title) and only goes fixed in the corner when you scroll up a little, or when the menu is open */
 {
-  let lastY = scrollY, mode = "fixed", upRun = 0;
+  let lastY = scrollY, mode = "page", upRun = 0;
   const btn = () => document.querySelector(".hmx");
   const toFixed = (x, anim) => {
-    mode = "fixed"; x.style.position = ""; x.style.top = "";
+    mode = "fixed"; x.style.position = "fixed"; x.style.top = "0";
     if (anim) { x.style.transition = "none"; x.style.transform = "translateY(-100%)"; x.getBoundingClientRect(); x.style.transition = "transform .3s cubic-bezier(.2,.7,.2,1)"; x.style.transform = ""; } else { x.style.transition = ""; x.style.transform = ""; }
   };
-  const toPage = x => {
+  const toPage = (x, atTop) => {
     mode = "page"; x.style.transition = ""; x.style.transform = "";
+    if (atTop) { x.style.position = ""; x.style.top = ""; return; }
     const op = x.offsetParent, base = op ? op.getBoundingClientRect().top + scrollY : 0;
     x.style.position = "absolute"; x.style.top = Math.max(0, scrollY - base) + "px";
   };
@@ -1078,7 +1079,8 @@ function openLB(src) { const m = media(src); m.className = "lbm"; lb.replaceChil
     const x = btn(); if (!x) return;
     const max = Math.max(0, document.documentElement.scrollHeight - innerHeight), y = Math.max(0, Math.min(max, scrollY)), dy = y - lastY; lastY = y;   // clamped: the elastic bounce past either end of the page must not count
     const open = x.closest(".hm") && x.closest(".hm").classList.contains("open");
-    if (y <= 0 || open) { if (mode !== "fixed") toFixed(x, false); upRun = 0; return; }
+    if (open) { if (mode !== "fixed") toFixed(x, false); upRun = 0; return; }
+    if (y <= 0) { toPage(x, true); upRun = 0; return; }
     if (dy > 0) { upRun = 0; if (mode === "fixed") toPage(x); }
     else if (dy < 0) { upRun += -dy; if (mode === "page" && upRun > 12) { upRun = 0; toFixed(x, true); } }
   }, { passive: true });
