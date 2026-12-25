@@ -12,7 +12,8 @@ html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{displa
 :root{--fh:"Albert Sans",system-ui,sans-serif;--fhw:500;--fb:"Instrument Sans",system-ui,sans-serif;--fbw:400;--track:0em;--bgv:1;--fgv:222;--bg:rgb(var(--bgv),var(--bgv),var(--bgv));--fg:rgb(var(--fgv),var(--fgv),var(--fgv))}
 *{box-sizing:border-box;margin:0}
 :root{--dim:rgb(var(--dimV),var(--dimV),var(--dimV));--u:min(1vw,1.7778vh)}
-html.noscroll,html.noscroll body{overflow:hidden;height:100%}
+html.noscroll,html.noscroll body{overflow:hidden}
+html:has(.hm.mob),html:has(.hm.mob) body{overscroll-behavior-y:none}   /* no stretching or pull-down at the top of a page on a phone */
 body{--navH:calc(var(--navTop) * 2 + var(--navSize));--topGap:calc(var(--navH) + 5vw);background:var(--bg);color:var(--fg);font:var(--fbw) 14px/1.45 var(--fb);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;font-kerning:normal;font-feature-settings:"kern" 1,"liga" 1}
 a{color:inherit;text-decoration:none}
 nav{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;justify-content:space-between;padding:var(--navTop) var(--navSide) 0;font:var(--fhw) var(--navSize)/1 var(--fh);letter-spacing:var(--trackText)}
@@ -543,7 +544,7 @@ function projectPageNew(p, first) {
   if (PROJECTS.indexOf(p) === PROJECTS.length - 1) w.classList.add("lastp");   // the last project is at least one screen high, so its title can scroll all the way to the top
   w.append(h);
   if (first && mob) {
-    const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
+    const setOpen = o => { w.classList.toggle("open", o); lockScroll(o); };
     x.onclick = () => setOpen(!w.classList.contains("open"));
     m.addEventListener("click", () => setOpen(false));
     w.append(x, m);
@@ -840,6 +841,12 @@ function playSlide(c, to, dur, easing) {   // glide from where the pages are now
 function slideTo(n, dir) {   // desktop: the next (dir 1) or previous (dir -1) project slides in beside the current one, so it feels like one long strip
   if (sliding || pullCtx) return; const c = openSlide(n, dir); if (!c) return; wheelHold = true; playSlide(c, c.W, 640);
 }
+let lockY = 0;
+function lockScroll(on) {   // freeze the page where it is while the menu is open, and put it back exactly there afterwards (the old way jumped back to the top)
+  const b = document.body, locked = root.classList.contains("noscroll");
+  if (on && !locked) { lockY = scrollY; root.classList.add("noscroll"); Object.assign(b.style, { position: "fixed", top: -lockY + "px", left: "0", right: "0", width: "100%" }); }
+  else if (!on && locked) { root.classList.remove("noscroll"); Object.assign(b.style, { position: "", top: "", left: "", right: "", width: "" }); scrollTo(0, lockY); }
+}
 function chain(first) {
   let last = first, lastEl = app.querySelector(".proj");
   const sentinel = document.createElement("div"); sentinel.style.height = "1px"; app.append(sentinel);
@@ -888,7 +895,7 @@ function homeNew() {
     const x = Object.assign(document.createElement("button"), { className: "hmx", type: "button", ariaLabel: "Menu" }); x.append(document.createElement("i"), document.createElement("i"));
     const list = Object.assign(document.createElement("div"), { className: "hml" });
     items.forEach(p => list.append(tile({ src: p.src, hover: true, still: p.still }, "#/project/" + p.id)));
-    const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
+    const setOpen = o => { w.classList.toggle("open", o); lockScroll(o); };
     x.onclick = () => setOpen(!w.classList.contains("open"));
     m.addEventListener("click", () => setOpen(false));
     const onMQ = () => render(); MQ_M.addEventListener("change", onMQ);
@@ -940,6 +947,7 @@ function homeNew() {
 }
 function render() {
   pullCtx = null; clearTimeout(pullTimer); sliding = false;
+  if (document.body.style.position === "fixed") Object.assign(document.body.style, { position: "", top: "", left: "", right: "", width: "" });   // leaving a page with the menu open
   if (homeOff) homeOff();
   if (slideOff) slideOff();
   if (projObs) { projObs.disconnect(); projObs = null; }
@@ -980,7 +988,7 @@ function render() {
       const w = Object.assign(document.createElement("div"), { className: "hm mob" }), { h, m, x } = mobChrome("Studies", "rnd", false);
       const g = Object.assign(document.createElement("div"), { className: "sg" });
       RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = r > 1.2 ? "span 2" : "span 1"; t.style.setProperty("--ar", r > 1.2 ? r : "4 / 5"); }); g.append(t); });
-      const setOpen = o => { w.classList.toggle("open", o); root.classList.toggle("noscroll", o); if (o) scrollTo(0, 0); };
+      const setOpen = o => { w.classList.toggle("open", o); lockScroll(o); };
       x.onclick = () => setOpen(!w.classList.contains("open"));
       m.addEventListener("click", () => setOpen(false));
       const onMQm = () => render(); MQ_M.addEventListener("change", onMQm); homeOff = () => { MQ_M.removeEventListener("change", onMQm); homeOff = null; };
