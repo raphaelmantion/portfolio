@@ -145,6 +145,9 @@ html:has(.proj.nw:not(.mob)),html:has(.proj.nw:not(.mob)) body{overscroll-behavi
 .hm.mob.open .hmx i:last-child{transform:rotate(0)}
 .hm.mob .hmm{display:none;position:fixed;inset:0;z-index:17;background:rgba(255,255,255,.95);align-items:center;justify-content:center;text-align:center;font-size:6.2vw;line-height:1.3;letter-spacing:-.045em;font-family:Rinter,Inter,system-ui,sans-serif}
 .hm.mob.open .hmm{display:flex}
+.pfoot{text-align:center;padding:14vw 0 16vw;font-family:Rinter,Inter,system-ui,sans-serif;font-size:6.2vw;line-height:1.3;letter-spacing:-.045em;color:#000}
+.pfoot ul{list-style:none;margin:0;padding:0}
+.pfoot a{display:block;text-transform:uppercase;color:#000;text-decoration:none}
 .hm.mob .hmm ul{display:block}
 .hm.mob .hmm a{display:block;text-transform:uppercase}
 .hm.mob .hml{padding:50.76vw 4.05vw 0}
@@ -855,7 +858,11 @@ function chain(first) {
   projObs = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     const n = PROJECTS[PROJECTS.indexOf(last) + 1];
-    if (!n) { projObs.disconnect(); sentinel.remove(); return; }
+    if (!n) {
+      projObs.disconnect(); sentinel.remove();
+      if (!app.querySelector(".pfoot")) { const f = Object.assign(document.createElement("div"), { className: "pfoot" }), ul = document.createElement("ul"); fillMenu(ul, ""); f.append(ul); app.append(f); }
+      return;
+    }
     const pg = projectPage(n); pg.dataset.id = n.id; pg.style.marginTop = "calc(var(--projGap) * .5)"; lastEl.style.marginBottom = "0";
     sentinel.before(pg); last = n; lastEl = pg;
     projObs.unobserve(sentinel); projObs.observe(sentinel);
