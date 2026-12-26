@@ -40,7 +40,10 @@ window.MEDIA = {
       {"src": "media/project3-1664/5.mp4"},
       {"src": "media/project3-1664/6.mp4"},
     ]},
-    {"id": "Stradivarius", "cover": "media/project4-Stradivarius/cover.jpg", "files": [
+    {"id": "Louis Vuitton", "cover": "media/project4-Louis Vuitton/1 cover.jpg", "files": [
+      {"src": "media/project4-Louis Vuitton/1 cover.jpg"},
+      {"src": "media/project4-Louis Vuitton/2.jpg"},
+      {"src": "media/project4-Louis Vuitton/3.jpg"},
     ]},
     {"id": "Annemarie Borlind", "cover": "media/project5-Annemarie Borlind/1 cover.jpg", "files": [
       {"src": "media/project5-Annemarie Borlind/1 cover.jpg"},
