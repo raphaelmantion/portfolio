@@ -572,8 +572,8 @@ function projectPageNew(p, first) {
   if (!mob) addEventListener("resize", () => { if (document.contains(g)) fixOdd(); });
   setTimeout(fixOdd, 0);
   if (!mob) {   // desktop: one row of pictures
-    const nx = PROJECTS[PROJECTS.indexOf(p) + 1], pv = PROJECTS[PROJECTS.indexOf(p) - 1];   // no loop at either end
-    if (first && nx) {   // "next project": appears once the last picture is at least a quarter in view, bottom right
+    const nx = PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length], pv = PROJECTS[PROJECTS.indexOf(p) - 1];   // desktop: the last project loops back to the first (phones keep scrolling down and simply end)
+    if (first && nx && nx !== p) {   // "next project": appears once the last picture is at least a quarter in view, bottom right
       const link = Object.assign(document.createElement("a"), { className: "hmnext", href: "#/project/" + encodeURIComponent(nx.id), textContent: "Next project \u2192" });
       link.addEventListener("click", e => { e.preventDefault(); slideTo(nx, 1); });
       w.append(link);
