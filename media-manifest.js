@@ -1,12 +1,5 @@
 window.MEDIA = {
   "rnd": [
-    {"src": "media/rnd/balenciaga/balenciaga-1-website.jpg", "ratio": 0.8},
-    {"src": "media/rnd/balenciaga/balenciaga-2-website.jpg", "ratio": 0.8},
-    {"src": "media/rnd/balenciaga/balenciaga-3-website.jpg", "ratio": 0.8},
-    {"src": "media/rnd/balenciaga/balenciaga-4-website.jpg", "ratio": 0.8},
-    {"src": "media/rnd/balenciaga/balenciaga-5-website.jpg", "ratio": 0.8},
-    {"src": "media/rnd/balenciaga/balenciaga-6-website.jpg", "ratio": 0.8},
-    {"src": "media/rnd/balenciaga/balenciaga-7-website.jpg", "ratio": 0.8},
     {"src": "media/rnd/wip/Screenshot 2026-12-14 211009.jpg", "ratio": 1.7908},
     {"src": "media/rnd/wip/Screenshot 2026-12-14 211024.jpg", "ratio": 1.7869},
     {"src": "media/rnd/wip/Screenshot 2026-12-14 211049.jpg", "ratio": 0.796},
@@ -51,6 +44,15 @@ window.MEDIA = {
       {"src": "media/project5-Annemarie Borlind/3.mp4"},
       {"src": "media/project5-Annemarie Borlind/4.jpg"},
       {"src": "media/project5-Annemarie Borlind/5.jpg"},
+    ]},
+    {"id": "Balenciaga", "cover": "media/project6-Balenciaga/1 cover.jpg", "files": [
+      {"src": "media/project6-Balenciaga/1 cover.jpg"},
+      {"src": "media/project6-Balenciaga/2.jpg"},
+      {"src": "media/project6-Balenciaga/3.jpg"},
+      {"src": "media/project6-Balenciaga/4.jpg"},
+      {"src": "media/project6-Balenciaga/5.jpg"},
+      {"src": "media/project6-Balenciaga/6.jpg"},
+      {"src": "media/project6-Balenciaga/7.jpg"},
     ]},
   ]
 };
