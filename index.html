@@ -112,8 +112,8 @@ html[data-menu="right"] nav a.on{color:var(--fg)}
 .bigt{font:var(--fhw) calc(var(--titleSize) * var(--bu,1vw))/1 var(--fh);letter-spacing:var(--trackTitle);padding:0 calc(var(--bu,1vw) * 2)}
 /* ---- new home: big name line top left, small menu top right, one row of pictures along the bottom (add ?old for the previous home) ---- */
 .hm{--u:min(1vw,1.7778vh);position:relative;height:100vh;height:100dvh;overflow:hidden;font-family:Rinter,Inter,system-ui,sans-serif;font-weight:400}
-.hm .hmn{position:absolute;left:calc(var(--u) * .48);top:calc(var(--u) * .76);margin:0;white-space:nowrap;font:400 calc(var(--u) * 2.25)/1 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:#000}
-.hm .hmn .g{color:var(--hd2)}
+.hm .hmn,.sp.nw .hmn{position:absolute;left:calc(var(--u) * .48);top:calc(var(--u) * .76);margin:0;white-space:nowrap;font:400 calc(var(--u) * 2.25)/1 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:#000}
+.hm .hmn .g,.sp.nw .hmn .g{color:var(--hd2)}
 html:has(.proj.nw:not(.mob)),html:has(.proj.nw:not(.mob)) body{overscroll-behavior:none}   /* no rubber-band bounce of the whole page on a trackpad */
 .hmnext{position:fixed;right:calc(var(--u) * .96);top:calc(var(--nt,85vh) + var(--u) * 1.1);display:flex;align-items:flex-start;z-index:5;white-space:nowrap;font:400 calc(var(--u) * 2.25)/1 Rinter,Inter,system-ui,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:#000;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em;opacity:0;pointer-events:none;transition:color .3s ease,opacity .18s ease}.hmnext.show{opacity:1;pointer-events:auto}.hmnext:hover{color:var(--hd2)}
 :is(.hm,.sp.nw) .hmm{position:absolute;right:calc(var(--u) * 1.07);top:calc(var(--u) * 1.17);z-index:3;font-size:max(calc(var(--u) * .735),12px);line-height:1.2}
@@ -1044,10 +1044,11 @@ function render() {
     const nw = !MQ_M.matches, n = studyCols(), w = Object.assign(document.createElement("div"), { className: "sp" + (nw ? " nw" : "") });
     const hero = Object.assign(document.createElement("div"), { className: nw ? "hmm" : "phero shero" }), ul = document.createElement("ul");
     fillMenu(ul, "rnd"); hero.append(ul);
+    const ttl = Object.assign(document.createElement("h1"), { className: "hmn" }); ttl.append(Object.assign(document.createElement("span"), { className: "n1", textContent: "Studies" }));
     const onMQs = () => render(); MQ_M.addEventListener("change", onMQs); homeOff = () => { MQ_M.removeEventListener("change", onMQs); homeOff = null; };
     const g = Object.assign(document.createElement("div"), { className: "sg" }); g.style.setProperty("--cc", n);
     RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = n >= 2 && r > 1.2 ? "span 2" : "span 1"; }); g.append(t); });
-    w.append(hero, g);
+    w.append(ttl, hero, g);
     const m = !RND.length && hint("media-manifest.js is empty: no images or videos found inside media/rnd. Add files there, then run " + RUN + " again."); if (m) w.append(m);
     app.replaceChildren(w);
   } else if (page === "about") { const a = Object.assign(document.createElement("p"), { className: "about", textContent: ABOUT }); app.replaceChildren(wrap(a)); }
