@@ -954,7 +954,7 @@ function homeNew() {
   const stopIntro = () => { if (introRaf) { cancelAnimationFrame(introRaf); introRaf = 0; target = pos; introDone_(true); } };
   const playIntro = () => {
     const r = row.getBoundingClientRect(), dy = innerHeight / 2 - (r.top + r.height / 2);   // how far up the row starts, so its middle is the middle of the screen
-    const t0 = performance.now(), dur = 5200, from = -2 * setW, k = 1 - Math.pow(2, -10);
+    const t0 = performance.now(), dur = 3500, from = -2 * setW, k = 1 - Math.pow(2, -10);
     const step = now => {
       const t = Math.min(1, (now - t0) / dur), e = (1 - Math.pow(2, -10 * t)) / k;   // sharp start, long soft stop
       pos = target = from * (1 - e); paint();
