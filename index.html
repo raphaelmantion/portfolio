@@ -712,7 +712,7 @@ function projectPageNew(p, first) {
       w.dataset.touched = "1"; e.preventDefault(); g.scrollLeft += d;
     };
     addEventListener("wheel", onWheelRow, { passive: false });
-    // a sideways trackpad swipe (towards the left edge) anywhere that is not a picture goes to the previous project, once per swipe
+    // a sideways trackpad swipe (towards the left edge) anywhere that is not a picture does what the browser back arrow does, once per swipe
     const onSwipePrev = e => {
       if (!document.contains(g)) { removeEventListener("wheel", onSwipePrev); return; }
       if (e.ctrlKey || lb.classList.contains("open") || ov.classList.contains("open")) return;
@@ -720,8 +720,7 @@ function projectPageNew(p, first) {
       e.preventDefault();
       if (swipeEv !== e) { const now = performance.now(); swipeEv = e; swipeFresh = now - swipeT > 450; swipeT = now; }   // one verdict per event, shared by every page and kept alive by the whole momentum tail, so one swipe fires once
       if (!swipeFresh || (w.dataset.dead || w.dataset.pending) || sliding) return;
-      const pw = PROJECTS[(PROJECTS.indexOf(p) - 1 + PROJECTS.length) % PROJECTS.length];
-      if (pw !== p) slideTo(pw, -1);
+      if (navCount > 0) history.back(); else go("");   // same as the browser back arrow; with nothing behind it, the homepage
     };
     addEventListener("wheel", onSwipePrev, { passive: false });
     }
@@ -819,6 +818,8 @@ function slideshow(secs, onGo) {
     removeEventListener("resize", onResize); slideOff = null;
   };
 }
+let navCount = 0;   // pages the visitor has opened inside the site, so a back swipe never leaves it
+(() => { const ps = history.pushState; history.pushState = function () { navCount++; return ps.apply(this, arguments); }; addEventListener("popstate", () => { navCount = Math.max(0, navCount - 1); }); })();
 let swipeT = 0, swipeEv = null, swipeFresh = false, sliding = false, wheelPrev = 0, wheelHold = false, wheelAbs = 0, wheelDir = 0, wheelDecay = 0, wheelPeak = 0;
 const PULLMODE = /[?&#]pull/.test(location.href);
 const WHEELMODE = !/[?&#]arrows/.test(location.href);   // default: wheel / drag / swipe scroll the row. add ?arrows to get the version where you click the left / right half of the screen to page through it
@@ -943,18 +944,27 @@ function homeNew() {
   });
   strip.addEventListener("mouseleave", () => { hov = null; lab.classList.remove("on"); });
   const paint = () => { strip.style.transform = "translate3d(" + (-(((pos % setW) + setW) % setW)) + "px,0,0)"; placeLab(); };
-  // intro: once per visit, the row runs one full loop of all projects and eases out to a stop on the first one; any input cancels it
+  // intro: once per visit. The pictures start in the middle of the screen and run two full loops of all projects, braking hard to a stop on the first one; as they slow they settle down to the bottom and the title and menu fade in. Any input cancels it
   let introRaf = 0;
-  const stopIntro = () => { if (introRaf) { cancelAnimationFrame(introRaf); introRaf = 0; target = pos; } };
-  const playIntro = () => {
-    const t0 = performance.now(), dur = 3400, from = -setW;
-    const step = now => {
-      const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
-      pos = target = from * (1 - e); paint();
-      introRaf = t < 1 ? requestAnimationFrame(step) : 0;
-    };
-    pos = target = from; paint(); introRaf = requestAnimationFrame(step);
+  const ease3 = x => x < 0 ? 0 : x > 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const introDone_ = fast => {
+    const tr = fast ? "transform .5s cubic-bezier(.2,.7,.2,1)" : "none", op = fast ? "opacity .4s ease" : "none";
+    row.style.transition = tr; row.style.transform = ""; h.style.transition = m.style.transition = op; h.style.opacity = m.style.opacity = "";
   };
+  const stopIntro = () => { if (introRaf) { cancelAnimationFrame(introRaf); introRaf = 0; target = pos; introDone_(true); } };
+  const playIntro = () => {
+    const r = row.getBoundingClientRect(), dy = innerHeight / 2 - (r.top + r.height / 2);   // how far up the row starts, so its middle is the middle of the screen
+    const t0 = performance.now(), dur = 5200, from = -2 * setW, k = 1 - Math.pow(2, -10);
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), e = (1 - Math.pow(2, -10 * t)) / k;   // sharp start, long soft stop
+      pos = target = from * (1 - e); paint();
+      row.style.transform = "translate3d(0," + Math.round(dy * (1 - ease3((t - .3) / .65))) + "px,0)";
+      h.style.opacity = m.style.opacity = String(ease3((t - .55) / .45));
+      if (t < 1) introRaf = requestAnimationFrame(step); else { introRaf = 0; pos = target = 0; paint(); introDone_(false); }
+    };
+    pos = target = from; paint(); row.style.transform = "translate3d(0," + Math.round(dy) + "px,0)"; introRaf = requestAnimationFrame(step);
+  };
+  if (!introDone && !matchMedia("(prefers-reduced-motion: reduce)").matches) { h.style.opacity = m.style.opacity = "0"; setTimeout(() => { if (!introRaf) h.style.opacity = m.style.opacity = ""; }, 1500); }
   const build = () => {
     strip.replaceChildren(); addSet(); requestAnimationFrame(() => {
       const f = strip.children[0], r = f && f.getBoundingClientRect(); if (!r || !r.width) return;
