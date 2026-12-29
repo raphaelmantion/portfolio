@@ -368,6 +368,9 @@ const PROJECTS = (M.projects || []).map(p => ({
   desc: "Project description here, explaining the origins and intent behind this project.",
   src: p.cover, ratio: 2.8, files: (p.files || []).map(f => f.src)
 }));
+// Display order of the projects (ids as in the folder names); anything not listed goes at the end, in folder order
+const ORDER = ["Paris Saint Germain", "Louis Vuitton", "1664", "Annemarie Borlind", "Balenciaga", "The Demon's Share"];
+PROJECTS.sort((x, y) => { const i = ORDER.indexOf(x.id), j = ORDER.indexOf(y.id); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
 // Text overrides per project id (the part of the folder name after "projectN-")
 const TEXT = {
   "Paris Saint Germain": { "title": "Paris Saint-Germain", "meta": "Case study", "by": "Dragon Rouge Paris", "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud", "3D : Raphael Mantion"] },
