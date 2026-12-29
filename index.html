@@ -371,39 +371,42 @@ const PROJECTS = (M.projects || []).map(p => ({
 // Display order of the projects (ids as in the folder names); anything not listed goes at the end, in folder order
 const ORDER = ["Annemarie Borlind", "Paris Saint Germain", "1664", "Louis Vuitton", "Balenciaga", "The Demon's Share"];
 PROJECTS.sort((x, y) => { const i = ORDER.indexOf(x.id), j = ORDER.indexOf(y.id); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
-// Studies layout: tries many orders and keeps the one where no two pictures from the same folder touch (sides or corners), wide ones are not side by side, and the grid has the fewest holes. Same result on every visit for the same number of columns.
+// Average colour (Lab) of every studies picture, so neighbours in the grid can be chosen to blend. Missing entries are simply ignored.
+const RND_COLORS = {"dom-perignon/anim_final_insta.mp4":[8.7,1.1,3.6],"dom-perignon/final hq 1080x1920.mp4":[30.1,1.6,5.5],"flowers/FHD.mp4":[34.8,5.5,6.1],"flowers/insta_1.jpg":[44.6,8.8,-4.7],"flowers/insta_4.jpg":[13.3,9.7,8.5],"flowers/output_1.jpg":[9.9,-0.0,-4.9],"hed/insta.jpg":[2.7,0.7,-0.1],"human-inside/insta-v002.jpg":[34.2,7.7,6.3],"human-inside/insta-v003.jpg":[50.6,8.0,10.1],"human-inside/insta-v004.jpg":[25.9,27.0,6.5],"lipstick/1_INSTA.jpg":[69.4,4.2,1.7],"lipstick/2_INSTA.jpg":[69.9,0.0,-0.0],"lipstick/3_INSTA.jpg":[46.4,8.3,3.8],"lipstick/final 2kx2k.mp4":[4.0,13.6,5.8],"lipstick/insta1.jpg":[10.0,18.7,9.6],"lipstick/insta2.jpg":[7.4,7.8,3.5],"mejda/final hq 1920x1080.mp4":[8.4,1.2,2.8],"montblanc-legend-night/final_hd.mp4":[15.3,14.8,18.0],"red-laser-tree/reddit.jpg":[7.8,6.0,1.1],"wip/Screenshot 2026-12-14 211009.jpg":[71.0,1.0,1.2],"wip/Screenshot 2026-12-14 211024.jpg":[53.6,6.2,11.9],"wip/Screenshot 2026-12-14 211049.jpg":[18.1,3.8,-3.3],"wip/Screenshot 2026-12-14 211102.jpg":[37.8,40.7,44.1],"wip/Screenshot 2026-12-14 211114.jpg":[20.3,-0.0,-0.0],"wip/Screenshot 2026-12-14 211120.jpg":[26.4,0.0,-0.0],"wip/Screenshot 2026-12-14 211132.jpg":[25.2,10.8,4.3]};
+// Studies layout: tries many orders (simulated annealing, same result on every visit) and keeps the one where neighbouring pictures have the most similar colours, pictures from the same folder never touch, wide ones are not side by side, and the grid has the fewest holes.
 const rndCache = {};
 function arrangeRnd(cols) {
   if (rndCache[cols]) return rndCache[cols];
-  const dir = x => String(x.src).split("/")[2], wd = x => cols >= 2 && (x.ratio || 1) > 1.2 ? 2 : 1;
-  const place = list => {
-    const taken = [], cell = (r, c) => (taken[r] || (taken[r] = []))[c], out = [];
-    list.forEach(x => {
-      const w = wd(x); let r = 0, c = 0, done = false;
-      for (r = 0; !done; r++) for (c = 0; c + w <= cols && !done; c++) if (!cell(r, c) && (w === 1 || !cell(r, c + 1))) { for (let k = 0; k < w; k++) (taken[r] || (taken[r] = []))[c + k] = true; out.push({ x, r, c, w }); done = true; }
+  const items = RND.slice(), n = items.length, key = x => String(x.src).replace(/^media\/rnd\//, ""), dir = x => String(x.src).split("/")[2];
+  const W = items.map(x => cols >= 2 && (x.ratio || 1) > 1.2 ? 2 : 1), D = items.map(a => items.map(b => { const p = RND_COLORS[key(a)], q = RND_COLORS[key(b)]; return p && q ? Math.hypot((p[0] - q[0]) * .8, p[1] - q[1], p[2] - q[2]) : 0; }));
+  const same = items.map(a => items.map(b => dir(a) === dir(b)));
+  const cost = order => {
+    const taken = [], pos = new Array(n), cell = (r, c) => taken[r] && taken[r][c];
+    order.forEach(k => {
+      const w = W[k]; let r = 0, done = false;
+      for (; !done; r++) for (let c = 0; c + w <= cols && !done; c++) if (!cell(r, c) && (w === 1 || !cell(r, c + 1))) { for (let q = 0; q < w; q++) (taken[r] || (taken[r] = []))[c + q] = true; pos[k] = [r, c, w]; done = true; }
     });
-    return { out, rows: taken.length, taken };
-  };
-  const cost = list => {
-    const { out, rows, taken } = place(list); let pen = 0;
-    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
-      const a = out[i], b = out[j], dr = Math.abs(a.r - b.r), cgap = a.c >= b.c + b.w ? a.c - (b.c + b.w) : b.c >= a.c + a.w ? b.c - (a.c + a.w) : -1;
-      if (dr > 1 || cgap > 1) continue;
-      const side = (dr === 0 && cgap === 0) || (dr === 1 && cgap === -1), same = dir(a.x) === dir(b.x);
-      if (same) pen += side ? 10 : 3;
-      if (a.w === 2 && b.w === 2) pen += side ? 6 : 3;
+    let pen = 0;
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+      const A = pos[a], B = pos[b], dr = Math.abs(A[0] - B[0]), cg = A[1] >= B[1] + B[2] ? A[1] - (B[1] + B[2]) : B[1] >= A[1] + A[2] ? B[1] - (A[1] + A[2]) : -1;
+      if (dr > 1 || cg > 1) continue;
+      const side = (dr === 0 && cg === 0) || (dr === 1 && cg === -1);
+      pen += D[a][b] * (side ? 1 : .4);
+      if (same[a][b]) pen += side ? 60 : 25;
+      if (W[a] === 2 && W[b] === 2) pen += side ? 40 : 15;
     }
-    let holes = 0; for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) if (!(taken[r] && taken[r][c])) holes++;
-    return pen + holes * 3 + (rows - 1 > 0 ? 0 : 0);
+    for (let r = 0; r < taken.length - 1; r++) for (let c = 0; c < cols; c++) if (!taken[r][c]) pen += 40;
+    return pen;
   };
-  let cur = RND.slice(), best = cost(cur), seed = 12345 + RND_SEED * 997 + cols;
-  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-  for (let it = 0; it < 15000 && best > 0; it++) {
-    const i = Math.floor(rnd() * cur.length), j = Math.floor(rnd() * cur.length); if (i === j) continue;
+  let cur = items.map((_, k) => k), cc = cost(cur), best = cur.slice(), bc = cc, seed = 4242 + RND_SEED * 997 + cols;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296, N = 20000;
+  for (let it = 0; it < N; it++) {
+    const i = Math.floor(rnd() * n), j = Math.floor(rnd() * n); if (i === j) continue;
+    const T = 60 * Math.pow(.01, it / N);
     [cur[i], cur[j]] = [cur[j], cur[i]]; const c = cost(cur);
-    if (c <= best) best = c; else [cur[i], cur[j]] = [cur[j], cur[i]];
+    if (c <= cc || rnd() < Math.exp((cc - c) / T)) { cc = c; if (c < bc) { bc = c; best = cur.slice(); } } else [cur[i], cur[j]] = [cur[j], cur[i]];
   }
-  return (rndCache[cols] = cur);
+  return (rndCache[cols] = best.map(k => items[k]));
 }
 
 // Text overrides per project id (the part of the folder name after "projectN-")
