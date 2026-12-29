@@ -1,5 +1,9 @@
 window.MEDIA = {
   "rnd": [
+    {"src": "media/rnd/flowers/FHD.mp4", "ratio": 0.5625},
+    {"src": "media/rnd/flowers/insta_1.jpg", "ratio": 1.0},
+    {"src": "media/rnd/flowers/insta_4.jpg", "ratio": 0.8},
+    {"src": "media/rnd/flowers/output_1.jpg", "ratio": 0.7071},
     {"src": "media/rnd/wip/Screenshot 2026-12-14 211009.jpg", "ratio": 1.7908},
     {"src": "media/rnd/wip/Screenshot 2026-12-14 211024.jpg", "ratio": 1.7869},
     {"src": "media/rnd/wip/Screenshot 2026-12-14 211049.jpg", "ratio": 0.796},
