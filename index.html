@@ -371,6 +371,41 @@ const PROJECTS = (M.projects || []).map(p => ({
 // Display order of the projects (ids as in the folder names); anything not listed goes at the end, in folder order
 const ORDER = ["Annemarie Borlind", "Paris Saint Germain", "1664", "Louis Vuitton", "Balenciaga", "The Demon's Share"];
 PROJECTS.sort((x, y) => { const i = ORDER.indexOf(x.id), j = ORDER.indexOf(y.id); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
+// Studies layout: tries many orders and keeps the one where no two pictures from the same folder touch (sides or corners), wide ones are not side by side, and the grid has the fewest holes. Same result on every visit for the same number of columns.
+const rndCache = {};
+function arrangeRnd(cols) {
+  if (rndCache[cols]) return rndCache[cols];
+  const dir = x => String(x.src).split("/")[2], wd = x => cols >= 2 && (x.ratio || 1) > 1.2 ? 2 : 1;
+  const place = list => {
+    const taken = [], cell = (r, c) => (taken[r] || (taken[r] = []))[c], out = [];
+    list.forEach(x => {
+      const w = wd(x); let r = 0, c = 0, done = false;
+      for (r = 0; !done; r++) for (c = 0; c + w <= cols && !done; c++) if (!cell(r, c) && (w === 1 || !cell(r, c + 1))) { for (let k = 0; k < w; k++) (taken[r] || (taken[r] = []))[c + k] = true; out.push({ x, r, c, w }); done = true; }
+    });
+    return { out, rows: taken.length, taken };
+  };
+  const cost = list => {
+    const { out, rows, taken } = place(list); let pen = 0;
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+      const a = out[i], b = out[j], dr = Math.abs(a.r - b.r), cgap = a.c >= b.c + b.w ? a.c - (b.c + b.w) : b.c >= a.c + a.w ? b.c - (a.c + a.w) : -1;
+      if (dr > 1 || cgap > 1) continue;
+      const side = (dr === 0 && cgap === 0) || (dr === 1 && cgap === -1), same = dir(a.x) === dir(b.x);
+      if (same) pen += side ? 10 : 3;
+      if (a.w === 2 && b.w === 2) pen += side ? 6 : 3;
+    }
+    let holes = 0; for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) if (!(taken[r] && taken[r][c])) holes++;
+    return pen + holes * 3 + (rows - 1 > 0 ? 0 : 0);
+  };
+  let cur = RND.slice(), best = cost(cur), seed = 12345 + RND_SEED * 997 + cols;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  for (let it = 0; it < 15000 && best > 0; it++) {
+    const i = Math.floor(rnd() * cur.length), j = Math.floor(rnd() * cur.length); if (i === j) continue;
+    [cur[i], cur[j]] = [cur[j], cur[i]]; const c = cost(cur);
+    if (c <= best) best = c; else [cur[i], cur[j]] = [cur[j], cur[i]];
+  }
+  return (rndCache[cols] = cur);
+}
+
 // Text overrides per project id (the part of the folder name after "projectN-")
 const TEXT = {
   "Paris Saint Germain": { "title": "Paris Saint-Germain", "meta": "Case study", "by": "Dragon Rouge Paris", "credits": ["Agency : Dragon Rouge Paris", "Creative director : Romain Araud", "3D : Raphael Mantion"] },
@@ -391,6 +426,15 @@ const PROJECT_RATIO = 16 / 9;
 // Studies order: shuffled once with a fixed seed, so it is the same on every refresh. Change RND_SEED to reshuffle.
 const RND_SEED = 7;
 const RND = (M.rnd || []).map(x => ({ ...x, free: true })).map((x, i) => [x, (Math.sin((i + 1) * 12.9898 + RND_SEED * 78.233) * 43758.5453) % 1]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+// ...then spread it out: each folder's pictures are placed at even intervals along the whole list, so pictures from one folder never sit together
+(() => {
+  const dir = x => String(x.src).split("/")[2], wide = x => (x.ratio || 1) > 1.2, left = RND.splice(0), by = {};
+  const wides = left.filter(wide), slots = wides.map((x, k) => [(k + .5) / wides.length, x]);   // wide ones are evenly spread on their own
+  left.filter(x => !wide(x)).forEach(x => (by[dir(x)] = by[dir(x)] || []).push(x));
+  Object.keys(by).forEach(d => { const n = by[d].length, off = (Math.abs(Math.sin(d.length * 12.9898 + d.charCodeAt(0) * 78.233 + RND_SEED)) * 43758.5453) % 1; by[d].forEach((x, k) => slots.push([(k + off) / n, x])); });
+  const out = slots.sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  RND.push(...out);
+})();
 const ABOUT = "Freelance CGI & motion designer based in Paris. Simulation, procedural work and VFX.";
 
 /* ============ ENGINE ============ */
@@ -1037,7 +1081,7 @@ function render() {
     if (MQ_M.matches) {
       const w = Object.assign(document.createElement("div"), { className: "hm mob" }), { h, m, x } = mobChrome("Studies", "rnd", false);
       const g = Object.assign(document.createElement("div"), { className: "sg" });
-      RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = r > 1.2 ? "span 2" : "span 1"; t.style.setProperty("--ar", r > 1.2 ? r : "4 / 5"); }); g.append(t); });
+      arrangeRnd(2).forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = r > 1.2 ? "span 2" : "span 1"; t.style.setProperty("--ar", r > 1.2 ? r : "4 / 5"); }); g.append(t); });
       const setOpen = o => { w.classList.toggle("open", o); lockScroll(o); };
       x.onclick = () => setOpen(!w.classList.contains("open"));
       m.addEventListener("click", () => setOpen(false));
@@ -1050,7 +1094,7 @@ function render() {
     const ttl = Object.assign(document.createElement("h1"), { className: "hmn" }); ttl.append(Object.assign(document.createElement("span"), { className: "n1", textContent: "Studies" }));
     const onMQs = () => render(); MQ_M.addEventListener("change", onMQs); homeOff = () => { MQ_M.removeEventListener("change", onMQs); homeOff = null; };
     const g = Object.assign(document.createElement("div"), { className: "sg" }); g.style.setProperty("--cc", n);
-    RND.forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = n >= 2 && r > 1.2 ? "span 2" : "span 1"; }); g.append(t); });
+    arrangeRnd(n).forEach(it => { const t = tile(it, null, r => { t.style.gridColumn = n >= 2 && r > 1.2 ? "span 2" : "span 1"; }); g.append(t); });
     w.append(ttl, hero, g);
     const m = !RND.length && hint("media-manifest.js is empty: no images or videos found inside media/rnd. Add files there, then run " + RUN + " again."); if (m) w.append(m);
     app.replaceChildren(w);
